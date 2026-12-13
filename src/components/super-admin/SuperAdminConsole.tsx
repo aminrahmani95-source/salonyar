@@ -44,6 +44,7 @@ import { ToastRegion, useToasts } from "@/components/shared/ToastRegion";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AppShell, type ShellNavItem } from "@/components/shared/AppShell";
 import { Sheet } from "@/components/shared/Sheet";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 export function SuperAdminConsole() {
   const backend = useMemo(() => getBackend(), []);
@@ -330,9 +331,9 @@ export function SuperAdminConsole() {
   }
 
   const navItems: ShellNavItem[] = [
-    { id: "salons", label: "سالن‌ها", icon: Building2 },
-    { id: "orders", label: "سفارش‌های خرید", short: "سفارش‌ها", icon: CreditCard, badge: pendingOrdersCount },
-    { id: "finance", label: "تنظیمات مالی", short: "مالی", icon: Settings },
+    { id: "salons", label: "سالن‌ها", icon: Building2, emoji: "barber-pole" },
+    { id: "orders", label: "سفارش‌های خرید", short: "سفارش‌ها", icon: CreditCard, emoji: "package", badge: pendingOrdersCount },
+    { id: "finance", label: "تنظیمات مالی", short: "مالی", icon: Settings, emoji: "credit-card" },
   ];
   const iconBtn = "w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer transition";
 
@@ -393,14 +394,15 @@ export function SuperAdminConsole() {
           </div>
         )}
         {tab === "salons" && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl border border-line bg-line overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {[
-              { label: "سالن‌ها", value: toPersianDigits(totals.totalSalons) },
-              { label: "فعال", value: toPersianDigits(totals.activeSalons) },
-              { label: "نوبت‌های این ماه", value: toPersianDigits(totals.totalMonthlyBookings) },
-              { label: "درآمد ماهانه", value: formatPrice(totals.totalMrr), sub: `$${totals.totalMrrUsd}` },
+              { label: "سالن‌ها", value: toPersianDigits(totals.totalSalons), icon: "barber-pole" as const },
+              { label: "فعال", value: toPersianDigits(totals.activeSalons), icon: "check-mark-button" as const },
+              { label: "نوبت‌های این ماه", value: toPersianDigits(totals.totalMonthlyBookings), icon: "spiral-calendar" as const },
+              { label: "درآمد ماهانه", value: formatPrice(totals.totalMrr), sub: `$${totals.totalMrrUsd}`, icon: "money-bag" as const },
             ].map((k) => (
-              <div key={k.label} className="p-4 bg-surface">
+              <div key={k.label} className="p-4 bg-surface rounded-2xl border border-line">
+                <Icon3D name={k.icon} size={30} className="mb-2" />
                 <div className="text-xs text-muted">{k.label}</div>
                 <div className="text-lg font-bold text-ink mt-1 truncate">{k.value}</div>
                 {k.sub && <div className="text-[11px] text-faint" dir="ltr">{k.sub} / month</div>}
@@ -792,7 +794,8 @@ export function SuperAdminConsole() {
         {loading ? (
           <div className="text-center py-12 text-xs text-faint">در حال بارگذاری...</div>
         ) : filteredSalons.length === 0 ? (
-          <div className="bg-surface rounded-2xl p-10 text-center text-xs text-faint border border-line">
+          <div className="bg-surface rounded-2xl p-10 text-center text-sm text-muted border border-dashed border-line flex flex-col items-center gap-3">
+            <Icon3D name="barber-pole" size={48} />
             سالنی با این فیلتر یافت نشد.
           </div>
         ) : (

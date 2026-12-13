@@ -69,6 +69,11 @@ import { AppShell, type ShellNavItem } from "@/components/shared/AppShell";
 import { Sheet } from "@/components/shared/Sheet";
 import { DayCalendar, WeekStrip } from "./DayCalendar";
 import { AppointmentSheet } from "./AppointmentSheet";
+import { Icon3D } from "@/components/shared/Icon3D";
+import { CategoryIcon } from "@/components/shared/CategoryIcon";
+import { BEAUTY_META, beautyKind } from "@/lib/beauty";
+
+const BEAUTY_ICON = (text: string) => BEAUTY_META[beautyKind(text)].icon;
 
 type Tab =
   | "notebook"
@@ -120,6 +125,10 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   const [showAddBooking, setShowAddBooking] = useState(false);
   const [showSrvForm, setShowSrvForm] = useState(false);
   const [showStfForm, setShowStfForm] = useState(false);
+  const [greeting] = useState(() => {
+    const h = new Date().getHours();
+    return h < 12 ? "صبح بخیر" : h < 17 ? "روز بخیر" : "عصر بخیر";
+  });
   const [calView, setCalView] = useState<"day" | "list">("day");
   const [calDate, setCalDate] = useState(todayIso);
   const [openApt, setOpenApt] = useState<Appointment | null>(null);
@@ -559,24 +568,24 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   const quotaReached = maxBookings > 0 && usage.usedThisMonth >= maxBookings;
 
   const navItems: ShellNavItem[] = [
-    { id: "notebook", label: "تقویم نوبت‌ها", short: "تقویم", icon: CalendarDays },
-    { id: "customers", label: "مشتری‌ها", short: "مشتری", icon: Users, locked: !salon.extensions.customer_directory },
-    { id: "services", label: "خدمات", icon: Scissors },
-    { id: "staff", label: "متخصص‌ها", short: "متخصص", icon: UserRound },
+    { id: "notebook", label: "تقویم نوبت‌ها", short: "تقویم", icon: CalendarDays, emoji: "spiral-calendar" },
+    { id: "customers", label: "مشتری‌ها", short: "مشتری", icon: Users, emoji: "busts-in-silhouette", locked: !salon.extensions.customer_directory },
+    { id: "services", label: "خدمات", icon: Scissors, emoji: "nail-polish" },
+    { id: "staff", label: "متخصص‌ها", short: "متخصص", icon: UserRound, emoji: "woman" },
     {
       id: "retention",
       label: "یادآوری ترمیم",
       icon: BellRing,
+      emoji: "bell",
       locked: !salon.extensions.smart_retention,
       badge: salon.extensions.smart_retention ? retentionDue.length : 0,
     },
-    { id: "portfolio", label: "نمونه‌کارها", icon: ImageIcon, locked: !salon.extensions.portfolio },
-    { id: "qr", label: "لینک و QR", icon: QrCode, locked: !salon.extensions.online_booking },
-    { id: "settings", label: "تنظیمات", icon: Settings },
+    { id: "portfolio", label: "نمونه‌کارها", icon: ImageIcon, emoji: "framed-picture", locked: !salon.extensions.portfolio },
+    { id: "qr", label: "لینک و QR", icon: QrCode, emoji: "mobile-phone", locked: !salon.extensions.online_booking },
+    { id: "settings", label: "تنظیمات", icon: Settings, emoji: "gear" },
   ];
 
   const dayApts = appointments.filter((a) => a.date === calDate && a.status !== "cancelled");
-  const dayPending = dayApts.filter((a) => a.status === "pending").length;
   const dayIncome = dayApts.reduce((s, a) => s + (a.priceSnapshot || 0), 0);
   const countsByDate: Record<string, number> = {};
   for (const a of appointments) {
@@ -714,8 +723,15 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
         {/* 1. NOTEBOOK TAB */}
         {tab === "notebook" && <ErrorBoundary area="دفتر نوبت">{(
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div role="tablist" aria-label="نمای نوبت‌ها" className="inline-flex p-0.5 rounded-lg bg-mist border border-line">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm text-muted flex items-center gap-1.5">
+                  <Icon3D name="waving-hand" size={20} />
+                  {greeting}
+                </p>
+                <p className="text-lg font-bold text-ink mt-0.5">{salon.name}</p>
+              </div>
+              <div role="tablist" aria-label="نمای نوبت‌ها" className="inline-flex p-1 rounded-xl bg-surface border border-line">
                 {(
                   [
                     { id: "day", label: "روز" },
@@ -728,25 +744,31 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     role="tab"
                     aria-selected={calView === v.id}
                     onClick={() => setCalView(v.id)}
-                    className={`h-8 px-4 rounded-md text-sm cursor-pointer ${
-                      calView === v.id ? "bg-surface text-ink font-bold border border-line" : "text-muted"
+                    className={`h-8 px-4 rounded-lg text-sm cursor-pointer transition ${
+                      calView === v.id ? "bg-brand-fill text-white font-bold" : "text-muted hover:text-ink"
                     }`}
                   >
                     {v.label}
                   </button>
                 ))}
               </div>
-              {calView === "day" ? (
-                <div className="text-xs text-muted text-left">
-                  {toPersianDigits(dayApts.length)} نوبت
-                  {dayPending > 0 && <span className="text-amber-700 font-bold"> · {toPersianDigits(dayPending)} در انتظار</span>}
-                  {dayIncome > 0 && <span className="hidden sm:inline"> · {formatPrice(dayIncome)}</span>}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                { icon: "spiral-calendar" as const, label: calDate === todayIso ? "نوبت امروز" : "نوبت این روز", value: toPersianDigits(dayApts.length) },
+                { icon: "hourglass-not-done" as const, label: "در انتظار تایید", value: toPersianDigits(notebookStats.pendingApts) },
+                { icon: "money-bag" as const, label: "درآمد این روز", value: dayIncome ? formatPrice(dayIncome).replace(" تومان", "") : "۰" },
+              ].map((st) => (
+                <div key={st.label} className="rounded-2xl bg-surface border border-line p-3 sm:p-4 flex items-center gap-2.5 min-w-0">
+                  <Icon3D name={st.icon} size={30} className="hidden sm:block" />
+                  <div className="min-w-0">
+                    <div className="sm:hidden mb-1"><Icon3D name={st.icon} size={22} /></div>
+                    <div className="text-base sm:text-lg font-bold text-ink truncate">{st.value}</div>
+                    <div className="text-[11px] text-muted truncate">{st.label}</div>
+                  </div>
                 </div>
-              ) : (
-                <div className="text-xs text-muted">
-                  {toPersianDigits(notebookStats.pendingApts)} در انتظار تایید
-                </div>
-              )}
+              ))}
             </div>
 
             {calView === "day" ? (
@@ -766,7 +788,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     openNewBooking({ staffId, time, date: calDate });
                   }}
                 />
-                <p className="text-xs text-faint">برای ثبت نوبت، روی جای خالی ستون هر متخصص بزنید.</p>
+                <p className="text-xs text-faint flex items-center gap-1.5"><Icon3D name="light-bulb" size={16} />برای ثبت نوبت، روی جای خالی ستون هر متخصص بزنید.</p>
               </>
             ) : (
               <>
@@ -810,11 +832,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </div>
 
                 {filteredAppointments.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
+                  <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted flex flex-col items-center gap-3">
+                    <Icon3D name="spiral-notepad" size={48} />
                     نوبتی با این شرایط پیدا نشد.
                   </div>
                 ) : (
-                  <ul className="rounded-xl border border-line bg-surface divide-y divide-line overflow-hidden">
+                  <ul className="space-y-2">
                     {filteredAppointments.map((apt, i) => {
                       const srv = services.find((s) => s.id === apt.serviceId);
                       const stf = staff.find((s) => s.id === apt.staffId);
@@ -824,15 +847,16 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                       return (
                         <Fragment key={apt.id}>
                           {firstPast && (
-                            <li className="px-4 py-2 bg-mist text-xs font-bold text-faint">نوبت‌های گذشته</li>
+                            <li className="pt-3 pb-1 px-1 text-xs font-bold text-faint">نوبت‌های گذشته</li>
                           )}
-                          <li className="flex items-center gap-3 px-4 py-3 hover:bg-mist/60">
+                          <li className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-surface border border-line hover:border-muted/30 transition">
                             <button
                               type="button"
                               onClick={() => setOpenApt(apt)}
                               className="flex-1 min-w-0 flex items-center gap-3 text-right cursor-pointer"
                             >
-                              <div className="w-14 shrink-0 text-center">
+                              <CategoryIcon kind={beautyKind(srv?.category, srv?.name)} size={42} />
+                              <div className="w-12 shrink-0 text-center">
                                 <div className="text-sm font-bold text-ink">{toPersianDigits(apt.time)}</div>
                                 <div className="text-[11px] text-faint truncate">
                                   {apt.date === todayIso ? "امروز" : formatShortDate(apt.date)}
@@ -888,18 +912,23 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             </div>
 
             {services.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
+              <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted flex flex-col items-center gap-3">
+                <Icon3D name="nail-polish" size={48} />
                 هنوز خدمتی ثبت نشده. اولین خدمت را اضافه کنید تا مشتری‌ها بتوانند رزرو کنند.
               </div>
             ) : (
               Array.from(new Set(services.map((x) => x.category))).map((cat) => (
-                <section key={cat} className="space-y-2">
-                  <h3 className="text-xs font-bold text-faint px-1">{cat}</h3>
-                  <ul className="rounded-xl border border-line bg-surface divide-y divide-line">
+                <section key={cat} className="space-y-2.5">
+                  <h3 className="text-sm font-bold text-ink px-1 flex items-center gap-2">
+                    <CategoryIcon kind={beautyKind(cat)} size={30} rounded="rounded-xl" />
+                    {cat}
+                  </h3>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {services
                       .filter((x) => x.category === cat)
                       .map((s) => (
-                        <li key={s.id} className={`flex items-center gap-3 px-4 py-3 ${s.active ? "" : "opacity-55"}`}>
+                        <li key={s.id} className={`flex items-center gap-3 p-3 rounded-2xl bg-surface border border-line ${s.active ? "" : "opacity-55"}`}>
+                          <CategoryIcon kind={beautyKind(s.category, s.name)} size={44} />
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-bold text-ink truncate">{s.name}</div>
                             <div className="text-xs text-muted truncate">
@@ -1123,15 +1152,21 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             </div>
 
             {staff.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
+              <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted flex flex-col items-center gap-3">
+                <Icon3D name="woman" size={48} />
                 هنوز متخصصی ثبت نشده.
               </div>
             ) : (
-              <ul className="rounded-xl border border-line bg-surface divide-y divide-line">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {staff.map((st) => (
-                  <li key={st.id} className={`flex items-center gap-3 px-4 py-3 ${st.active ? "" : "opacity-55"}`}>
-                    <span className="w-10 h-10 rounded-full bg-mist text-ink-2 font-bold flex items-center justify-center shrink-0">
-                      {st.name.trim().charAt(0)}
+                  <li key={st.id} className={`flex items-center gap-3 p-3 rounded-2xl bg-surface border border-line ${st.active ? "" : "opacity-55"}`}>
+                    <span className="relative shrink-0">
+                      <span className="w-11 h-11 rounded-full bg-blush text-brand font-bold flex items-center justify-center">
+                        {st.name.trim().charAt(0)}
+                      </span>
+                      <span className="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-surface border border-line flex items-center justify-center">
+                        <Icon3D name={BEAUTY_ICON(st.specialty)} size={15} />
+                      </span>
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-bold text-ink truncate">
@@ -1300,13 +1335,18 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                       className="bg-surface rounded-2xl p-4 border border-line space-y-2.5"
                     >
                       <div className="flex items-start justify-between">
-                        <div>
+                        <div className="flex items-center gap-3">
+                          <span className="w-10 h-10 rounded-full bg-blush text-brand font-bold flex items-center justify-center shrink-0">
+                            {cus.name.trim().charAt(0)}
+                          </span>
+                          <div>
                           <div className="font-bold text-sm text-ink">{cus.name}</div>
                           <div className="text-xs text-muted" dir="ltr">
                             {cus.phone}
                           </div>
+                          </div>
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blush text-ink-2">
+                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-mist text-ink-2">
                           {toPersianDigits(visits.length)} مراجعه
                         </span>
                       </div>
@@ -1323,7 +1363,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                           <button
                             type="button"
                             onClick={() => saveCustomerNote(cus.id)}
-                            className="px-3 py-1.5 rounded-xl bg-[#2D111C] text-[#F3E6D8] text-xs font-bold cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-brand-fill text-white text-xs font-bold cursor-pointer"
                           >
                             ذخیره
                           </button>
@@ -1358,7 +1398,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <LockedExtensionCard extensionKey="smart_retention" />
           ) : (
             <div className="space-y-4">
-              <div className="bg-surface rounded-2xl p-5 border border-line">
+              <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-3">
+                <Icon3D name="bell" size={40} />
+                <div>
                 <h3 className="text-sm font-bold text-ink">
                   مشتریان در آستانه ترمیم یا مراجعه مجدد
                 </h3>
@@ -1366,10 +1408,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   بر اساس دوره تکرار هر خدمت (مثلاً ۲۸ روز برای ناخن یا ۴۵ روز برای رنگ مو)
                   محاسبه شده است.
                 </p>
+                </div>
               </div>
 
               {retentionDue.length === 0 ? (
-                <div className="bg-surface rounded-2xl p-8 text-center text-xs text-faint border border-line">
+                <div className="bg-surface rounded-2xl p-8 text-center text-sm text-muted border border-dashed border-line flex flex-col items-center gap-3">
+                  <Icon3D name="check-mark-button" size={44} />
                   در حال حاضر مشتری سررسیدشده‌ای برای یادآوری وجود ندارد.
                 </div>
               ) : (
@@ -1382,6 +1426,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         key={`${item.customerPhone}-${item.serviceId}`}
                         className="bg-surface rounded-2xl p-4 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
+                        <div className="flex items-start gap-3">
+                        <CategoryIcon kind={beautyKind(services.find((x) => x.id === item.serviceId)?.category, item.serviceName)} size={44} />
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-sm text-ink">
@@ -1407,6 +1453,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                           </div>
                         </div>
 
+                        </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"

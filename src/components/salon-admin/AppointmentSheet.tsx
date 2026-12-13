@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Phone } from "lucide-react";
 import type { Appointment, AppointmentStatus, Service, Staff } from "@/lib/types";
 import { STATUS_META, formatPersianDate, formatPrice, toPersianDigits } from "@/lib/format";
 import { minutesToTime, timeToMinutes } from "@/lib/scheduling";
 import { Sheet } from "@/components/shared/Sheet";
+import { Icon3D, type Icon3DName } from "@/components/shared/Icon3D";
+import { CategoryIcon } from "@/components/shared/CategoryIcon";
+import { beautyKind } from "@/lib/beauty";
 
 interface Props {
   apt: Appointment | null;
@@ -90,6 +92,16 @@ export function AppointmentSheet({ apt, onClose, services, staff, appointments, 
     >
       {apt && meta && (
         <div className="space-y-4">
+          <div className="flex items-center gap-3 rounded-2xl bg-mist p-3">
+            <CategoryIcon kind={beautyKind(srv?.category, srv?.name)} size={48} />
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-bold text-ink truncate">{srv?.name ?? "—"}</div>
+              <div className="text-xs text-muted">
+                {formatPersianDate(apt.date)} · {toPersianDigits(apt.time)} تا {toPersianDigits(end)}
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-bold ${meta.badgeClass}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
@@ -99,7 +111,7 @@ export function AppointmentSheet({ apt, onClose, services, staff, appointments, 
               href={`tel:${apt.customerPhone}`}
               className="h-9 px-3 rounded-lg border border-line text-sm font-bold text-ink-2 hover:bg-mist inline-flex items-center gap-1.5"
             >
-              <Phone className="w-4 h-4 text-brand" aria-hidden />
+              <Icon3D name="telephone-receiver" size={18} />
               تماس
             </a>
           </div>
@@ -128,17 +140,19 @@ export function AppointmentSheet({ apt, onClose, services, staff, appointments, 
 
           {tab === "info" ? (
             <dl className="divide-y divide-line text-sm">
-              {[
-                ["خدمت", srv?.name ?? "—"],
-                ["تاریخ", formatPersianDate(apt.date)],
-                ["ساعت", `${toPersianDigits(apt.time)} تا ${toPersianDigits(end)}`],
-                ["متخصص", stf?.name ?? "—"],
-                ["مبلغ", formatPrice(apt.priceSnapshot)],
-                ["ثبت از", apt.source === "online" ? "رزرو آنلاین مشتری" : "دفتر سالن"],
-                ["کد پیگیری", apt.trackingCode],
-              ].map(([k, v]) => (
+              {(
+                [
+                  ["متخصص", stf?.name ?? "—", "woman"],
+                  ["مبلغ", formatPrice(apt.priceSnapshot), "money-bag"],
+                  ["ثبت از", apt.source === "online" ? "رزرو آنلاین مشتری" : "دفتر سالن", apt.source === "online" ? "mobile-phone" : "spiral-notepad"],
+                  ["کد پیگیری", apt.trackingCode, "receipt"],
+                ] as [string, string, Icon3DName][]
+              ).map(([k, v, ic]) => (
                 <div key={k} className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-muted">{k}</dt>
+                  <dt className="text-muted flex items-center gap-2">
+                    <Icon3D name={ic} size={20} />
+                    {k}
+                  </dt>
                   <dd className="text-ink font-semibold text-left" dir={k === "کد پیگیری" ? "ltr" : undefined}>
                     {v}
                   </dd>
@@ -152,7 +166,10 @@ export function AppointmentSheet({ apt, onClose, services, staff, appointments, 
               )}
             </dl>
           ) : history.length === 0 ? (
-            <p className="text-sm text-muted py-6 text-center">این اولین نوبت این مشتری است.</p>
+            <p className="text-sm text-muted py-6 text-center flex flex-col items-center gap-2">
+              <Icon3D name="party-popper" size={40} />
+              این اولین نوبت این مشتری است.
+            </p>
           ) : (
             <ul className="divide-y divide-line text-sm">
               {history.map((h) => {
@@ -160,7 +177,8 @@ export function AppointmentSheet({ apt, onClose, services, staff, appointments, 
                 const hm = STATUS_META[h.status];
                 return (
                   <li key={h.id} className="py-2.5 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
+                    <CategoryIcon kind={beautyKind(hs?.category, hs?.name)} size={34} rounded="rounded-xl" />
+                    <div className="min-w-0 flex-1">
                       <div className="text-ink font-semibold truncate">{hs?.name ?? "—"}</div>
                       <div className="text-xs text-muted">
                         {formatPersianDate(h.date)} · {toPersianDigits(h.time)}

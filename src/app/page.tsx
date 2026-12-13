@@ -3,21 +3,28 @@ import { ArrowLeft } from "lucide-react";
 import { salonPublicHref } from "@/lib/paths";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { BrandMark } from "@/components/shared/BrandMark";
+import { Icon3D, type Icon3DName } from "@/components/shared/Icon3D";
+import { CategoryIcon } from "@/components/shared/CategoryIcon";
+import { BEAUTY_META, type BeautyKind } from "@/lib/beauty";
 
-const FEATURES = [
+const FEATURES: { icon: Icon3DName; title: string; text: string }[] = [
   {
+    icon: "spiral-calendar",
     title: "تقویم روزانه برای هر متخصص",
     text: "همه‌ی نوبت‌های روز را ستون‌به‌ستون می‌بینید. روی جای خالی بزنید و نوبت تلفنی را در چند ثانیه ثبت کنید.",
   },
   {
+    icon: "mobile-phone",
     title: "صفحه‌ی رزرو با لینک و QR",
     text: "مشتری بدون نصب برنامه و بدون ثبت‌نام، خدمت و ساعت را انتخاب می‌کند. لینک را در اینستاگرام بگذارید یا QR را چاپ کنید.",
   },
   {
+    icon: "bell",
     title: "پرونده‌ی مشتری و یادآوری ترمیم",
     text: "سابقه‌ی هر مشتری کنار نوبتش است و وقتی موعد ترمیم ناخن یا رنگ ریشه رسید، فهرستش آماده است.",
   },
   {
+    icon: "light-bulb",
     title: "روی گوشی و کامپیوتر",
     text: "پذیرش پشت کامپیوتر کار می‌کند و مدیر از گوشی؛ با حالت روشن و تیره، و اگر اینترنت قطع شد کارها صف می‌شوند.",
   },
@@ -26,15 +33,15 @@ const FEATURES = [
 /** پیش‌نمایش ساده‌ی تقویم سالن (همان ظاهر واقعی برنامه) */
 function CalendarPreview() {
   const cols = [
-    { name: "سارا", items: [{ top: 8, h: 26, who: "نگار · رنگ مو", tone: "bg-blush border-brand" }] },
+    { name: "سارا", items: [{ top: 8, h: 26, who: "نگار · رنگ مو", kind: "hair" as BeautyKind }] },
     {
       name: "مریم",
       items: [
-        { top: 0, h: 18, who: "پریسا · فیشیال", tone: "bg-blush border-brand" },
-        { top: 44, h: 16, who: "شیما · مانیکور", tone: "bg-emerald-50 border-emerald-600" },
+        { top: 0, h: 18, who: "پریسا · فیشیال", kind: "skin" as BeautyKind },
+        { top: 44, h: 16, who: "شیما · مانیکور", kind: "nail" as BeautyKind },
       ],
     },
-    { name: "نیلوفر", items: [{ top: 22, h: 20, who: "الهام · ترمیم", tone: "bg-amber-50 border-amber-500" }] },
+    { name: "نیلوفر", items: [{ top: 22, h: 20, who: "الهام · لیفت مژه", kind: "brow" as BeautyKind }] },
   ];
   return (
     <div className="rounded-2xl border border-line bg-surface overflow-hidden" aria-hidden>
@@ -67,10 +74,11 @@ function CalendarPreview() {
             {c.items.map((it) => (
               <div
                 key={it.who}
-                className={`absolute inset-x-1 rounded-md border-r-[3px] px-1.5 py-1 text-[11px] font-bold text-ink overflow-hidden ${it.tone}`}
+                className={`${BEAUTY_META[it.kind].tone} tone-block absolute inset-x-1 rounded-xl border-r-[3px] px-1.5 py-1 text-[11px] font-bold text-ink overflow-hidden flex items-start gap-1`}
                 style={{ top: `${it.top + 2}%`, height: `${it.h}%` }}
               >
-                {it.who}
+                <Icon3D name={BEAUTY_META[it.kind].icon} size={16} />
+                <span className="truncate">{it.who}</span>
               </div>
             ))}
           </div>
@@ -130,6 +138,14 @@ export default function PlatformHomePage() {
               </Link>
             </div>
             <p className="text-xs text-faint">دمو بدون ثبت‌نام است و چیزی ذخیره نمی‌شود.</p>
+            <div className="flex flex-wrap gap-4 pt-2" aria-label="خدمات قابل رزرو">
+              {(["nail", "hair", "skin", "brow", "makeup", "spa"] as BeautyKind[]).map((k) => (
+                <div key={k} className="flex flex-col items-center gap-1.5 w-16">
+                  <CategoryIcon kind={k} size={52} />
+                  <span className="text-xs text-muted text-center leading-tight">{BEAUTY_META[k].label}</span>
+                </div>
+              ))}
+            </div>
           </div>
           <CalendarPreview />
         </section>
@@ -143,9 +159,11 @@ export default function PlatformHomePage() {
               </p>
             </div>
             <ol className="lg:col-span-2 grid sm:grid-cols-2 gap-x-10 gap-y-9">
-              {FEATURES.map((f, i) => (
+              {FEATURES.map((f) => (
                 <li key={f.title} className="space-y-2">
-                  <div className="text-sm font-bold text-faint">{String(i + 1).padStart(2, "0").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</div>
+                  <span className="w-14 h-14 rounded-2xl bg-mist flex items-center justify-center">
+                    <Icon3D name={f.icon} size={34} />
+                  </span>
                   <h3 className="text-base font-bold text-ink">{f.title}</h3>
                   <p className="text-sm text-muted leading-7">{f.text}</p>
                 </li>
@@ -157,6 +175,7 @@ export default function PlatformHomePage() {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
           <div className="rounded-2xl bg-[#1E1216] text-white px-6 sm:px-10 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
+              <Icon3D name="gem-stone" size={40} />
               <h2 className="text-xl sm:text-2xl font-bold">پلن مناسب سالن‌تان را بسازید</h2>
               <p className="text-sm text-white/70">قیمت به تومان و ماهانه؛ هر امکانی را جدا اضافه یا کم کنید.</p>
             </div>

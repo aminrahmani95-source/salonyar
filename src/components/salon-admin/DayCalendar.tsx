@@ -6,6 +6,8 @@ import type { Appointment, Service, Staff } from "@/lib/types";
 import { PERSIAN_WEEKDAYS, toPersianDigits } from "@/lib/format";
 import { isoToJalali, jalaliMonthTitle, weekdayOfIso } from "@/lib/jalali";
 import { minutesToTime, timeToMinutes } from "@/lib/scheduling";
+import { BEAUTY_META, beautyKind } from "@/lib/beauty";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 const HOUR_PX = 64;
 const GUTTER = 44;
@@ -179,7 +181,8 @@ export function DayCalendar({
 
   if (activeStaff.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
+      <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted flex flex-col items-center gap-3">
+        <Icon3D name="woman" size={48} />
         هنوز متخصصی تعریف نشده. از بخش «متخصص‌ها» اولین نفر را اضافه کنید تا تقویم ساخته شود.
       </div>
     );
@@ -193,7 +196,7 @@ export function DayCalendar({
   };
 
   return (
-    <div className="rounded-xl border border-line bg-surface overflow-x-auto">
+    <div className="rounded-2xl border border-line bg-surface overflow-x-auto">
       <div style={{ minWidth: GUTTER + activeStaff.length * 104 }}>
         {/* سرستون‌ها */}
         <div className="flex border-b border-line">
@@ -203,7 +206,7 @@ export function DayCalendar({
             const count = dayApts.filter((a) => a.staffId === st.id).length;
             return (
               <div key={st.id} className="flex-1 min-w-0 px-2 py-2.5 flex items-center gap-2 border-r border-line">
-                <span className="w-8 h-8 rounded-full bg-mist text-ink-2 text-sm font-bold flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-blush text-brand text-sm font-bold flex items-center justify-center shrink-0">
                   {st.name.trim().charAt(0)}
                 </span>
                 <div className="min-w-0">
@@ -266,6 +269,7 @@ export function DayCalendar({
                     const h = Math.max(a.durationMinutes * PX_PER_MIN - 2, 30);
                     const srv = services.find((s) => s.id === a.serviceId);
                     const meta = CAL_STATUS[a.status];
+                    const kind = BEAUTY_META[beautyKind(srv?.category, srv?.name)];
                     const end = minutesToTime(timeToMinutes(a.time) + a.durationMinutes);
                     return (
                       <button
@@ -273,16 +277,21 @@ export function DayCalendar({
                         type="button"
                         onClick={() => onOpen(a)}
                         aria-label={`${a.customerName}، ${srv?.name ?? ""}، ساعت ${toPersianDigits(a.time)}، ${meta.label}`}
-                        className={`absolute inset-x-1 rounded-md border-r-[3px] px-2 py-1 text-right overflow-hidden cursor-pointer hover:brightness-[0.97] ${meta.box}`}
+                        className={`${kind.tone} tone-block absolute inset-x-1 rounded-xl border-r-[3px] px-2 py-1.5 text-right overflow-hidden cursor-pointer hover:brightness-[0.97] text-ink ${
+                          a.status === "pending" ? "outline-2 outline-dashed outline-amber-500 -outline-offset-2" : ""
+                        } ${a.status === "completed" ? "opacity-70" : ""}`}
                         style={{ top: top + 1, height: h }}
                       >
-                        <div className="flex items-center gap-1 text-xs font-bold truncate">
-                          {a.source === "online" && <Globe className="w-3 h-3 shrink-0 opacity-70" aria-hidden />}
-                          <span className="truncate">{a.customerName}</span>
+                        <div className="flex items-center gap-1.5">
+                          <Icon3D name={kind.icon} size={h > 40 ? 20 : 16} />
+                          <span className="text-xs font-bold truncate flex-1">{a.customerName}</span>
+                          {a.status === "pending" && <Icon3D name="hourglass-not-done" size={14} />}
+                          {a.status === "completed" && <Icon3D name="check-mark-button" size={14} />}
+                          {a.source === "online" && <Globe className="w-3 h-3 shrink-0 opacity-60" aria-hidden />}
                         </div>
-                        {h > 40 && <div className="text-[11px] truncate opacity-80">{srv?.name}</div>}
-                        {h > 58 && (
-                          <div className="text-[11px] opacity-70">
+                        {h > 44 && <div className="text-[11px] truncate text-muted mt-0.5">{srv?.name}</div>}
+                        {h > 62 && (
+                          <div className="text-[11px] text-muted">
                             {toPersianDigits(a.time)}–{toPersianDigits(end)}
                           </div>
                         )}

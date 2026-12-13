@@ -7,7 +7,7 @@ import { LoginForm } from "@/components/shared/LoginForm";
 import { salonAdminHref } from "@/lib/paths";
 import type { Session } from "@/lib/types";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
-import { BrandMark } from "@/components/shared/BrandMark";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 export default function SalonLoginPage() {
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function SalonLoginPage() {
       <div className="w-full max-w-md mx-auto bg-surface rounded-2xl p-7 sm:p-8 border border-line space-y-6 my-8">
         <div className="text-center space-y-2.5">
           <div className="flex justify-center">
-            <BrandMark size={48} />
+            <Icon3D name="key" size={56} />
           </div>
           <h1 className="text-lg font-bold text-ink">ورود مدیر و پذیرش سالن</h1>
           <p className="text-xs text-muted leading-relaxed">

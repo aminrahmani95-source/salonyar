@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Icon3D } from "@/components/shared/Icon3D";
 import { EXTENSION_CATALOG } from "@/lib/extensions";
 import { formatPrice } from "@/lib/format";
 import { ExtensionKey } from "@/lib/types";
@@ -15,8 +15,8 @@ export function LockedExtensionCard({ extensionKey }: LockedExtensionCardProps) 
 
   return (
     <div className="bg-surface rounded-2xl p-8 border border-line text-center max-w-lg mx-auto space-y-4">
-      <div className="w-13 h-13 rounded-2xl bg-blush border border-line text-brand flex items-center justify-center mx-auto">
-        <Lock className="w-5 h-5" />
+      <div className="flex justify-center">
+        <Icon3D name="key" size={56} />
       </div>
       <div className="space-y-1.5">
         <h3 className="text-base font-bold text-ink">

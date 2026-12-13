@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Crown, Layers, Minus, Sliders, Table2 } from "lucide-react";
+import { ArrowRight, Check, Crown, Minus } from "lucide-react";
 import {
   EXTENSION_CATALOG,
   PLAN_PRESETS,
@@ -14,6 +14,7 @@ import { Salon, SalonExtensions } from "@/lib/types";
 import { getBackend } from "@/lib/backend";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { BrandMark } from "@/components/shared/BrandMark";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 type PlansTab = "presets" | "compare" | "custom";
 
@@ -127,11 +128,10 @@ export default function PlansPage() {
           className="inline-flex flex-wrap gap-2 bg-surface p-1.5 rounded-2xl border border-line"
         >
           {[
-            { id: "presets", label: "پلن‌های آماده", icon: Layers },
-            { id: "compare", label: "مقایسه امکانات", icon: Table2 },
-            { id: "custom", label: "ساخت پلن اختصاصی", icon: Sliders },
+            { id: "presets", label: "پلن‌های آماده", icon: "package" as const },
+            { id: "compare", label: "مقایسه امکانات", icon: "bar-chart" as const },
+            { id: "custom", label: "ساخت پلن اختصاصی", icon: "gear" as const },
           ].map((item) => {
-            const Icon = item.icon;
             const active = tab === item.id;
             return (
               <button
@@ -142,11 +142,11 @@ export default function PlansPage() {
                 onClick={() => setTab(item.id as PlansTab)}
                 className={`relative flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "bg-[#2D111C] text-[#F3E6D8] after:content-[''] after:absolute after:inset-x-3 after:bottom-1 after:h-[2px] after:rounded-full after:bg-[#C69C6D]"
+                    ? "bg-blush text-brand"
                     : "text-muted hover:text-ink hover:bg-canvas"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon3D name={item.icon} size={18} />
                 <span>{item.label}</span>
               </button>
             );
@@ -170,7 +170,12 @@ export default function PlansPage() {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold">{plan.name}</span>
+                      <span className="text-sm font-bold flex items-center gap-2">
+                        <span className="w-11 h-11 rounded-2xl bg-white/90 flex items-center justify-center">
+                          <Icon3D name={plan.id === "starter" ? "seedling" : plan.id === "growth" ? "bouquet" : "gem-stone"} size={28} />
+                        </span>
+                        {plan.name}
+                      </span>
                       {isFeatured && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#C69C6D] text-[#26131B] shrink-0">
                           <Crown className="w-3 h-3" />
@@ -195,7 +200,7 @@ export default function PlansPage() {
                       </div>
                       <div
                         className={`text-[11px] mt-0.5 ${
-                          isFeatured ? "text-gold-ink" : "text-muted"
+                          isFeatured ? "text-[#D9B48A]" : "text-muted"
                         }`}
                       >
                         اشتراک ماهانه

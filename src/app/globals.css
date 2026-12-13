@@ -27,13 +27,13 @@
   color-scheme: light;
   --ink: #1e1216;
   --ink-2: #3b2a30;
-  --muted: #6b5a60;
-  --faint: #857479;
-  --line: #e9e1de;
-  --canvas: #fbf8f7;
+  --muted: #7a6560;
+  --faint: #957f78;
+  --line: #ebe0d7;
+  --canvas: #f7f1ec;
   --surface: #ffffff;
-  --mist: #f6f1ef;
-  --blush: #f6e7ed;
+  --mist: #f2eae3;
+  --blush: #f7e4ea;
   --blush-strong: #f1dde4;
   --cream: #f3e6d8;
   --brand: #8b324f;
@@ -136,6 +136,24 @@ dialog::backdrop {
 .dark .salon-accent-icon {
   color: color-mix(in oklab, var(--salon-accent, var(--brand)) 45%, white);
 }
+
+/* Beauty category tones (soft chip behind the colour icon) */
+.tone-nail { --tone-bg: #f8e1e8; --tone-fg: #a3365a; }
+.tone-hair { --tone-bg: #f5e6d3; --tone-fg: #8a5a2b; }
+.tone-skin { --tone-bg: #e4eedf; --tone-fg: #4e6b45; }
+.tone-brow { --tone-bg: #ece2db; --tone-fg: #5c4337; }
+.tone-makeup { --tone-bg: #f1e3f0; --tone-fg: #7a3a73; }
+.tone-spa { --tone-bg: #dfefeb; --tone-fg: #2f6b63; }
+.tone-other { --tone-bg: #f7e4ea; --tone-fg: #8b324f; }
+.dark .tone-nail { --tone-bg: #4a2232; --tone-fg: #f2a9c1; }
+.dark .tone-hair { --tone-bg: #44301f; --tone-fg: #e8bf8f; }
+.dark .tone-skin { --tone-bg: #27382a; --tone-fg: #b5d3a8; }
+.dark .tone-brow { --tone-bg: #3b2c26; --tone-fg: #d9bfae; }
+.dark .tone-makeup { --tone-bg: #3f2440; --tone-fg: #e2b1dc; }
+.dark .tone-spa { --tone-bg: #1f3a36; --tone-fg: #9fd6cb; }
+.dark .tone-other { --tone-bg: #4a2232; --tone-fg: #f2a9c1; }
+.tone-chip { background-color: var(--tone-bg); color: var(--tone-fg); }
+.tone-block { background-color: var(--tone-bg); border-color: var(--tone-fg); }
 
 /* Salon colour used as a fill (selected check, progress bar): lifted in the dark
    theme so a black brand colour stays visible. Needs --salon-accent on the element. */

@@ -24,6 +24,7 @@ import { ExtensionKey, PlanId, PurchaseOrder, SalonExtensions } from "@/lib/type
 import { errorMessage, getBackend } from "@/lib/backend";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { BrandMark } from "@/components/shared/BrandMark";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -228,7 +229,8 @@ function CheckoutContent() {
         {tab === "track" ? (
           <div className="bg-surface rounded-xl p-5 border border-line space-y-5">
             <div>
-              <h2 className="text-sm font-bold text-ink">
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Icon3D name="magnifying-glass-tilted-left" size={24} />
                 پیگیری وضعیت پرداخت و فعال‌سازی سالن
               </h2>
               <p className="text-xs text-muted mt-0.5">
@@ -338,8 +340,8 @@ function CheckoutContent() {
           </div>
         ) : submittedOrder ? (
           <div className="bg-surface rounded-2xl p-7 sm:p-8 border border-line text-center space-y-5">
-            <div className="w-16 h-16 rounded-2xl bg-cream/70 border border-line text-gold-ink flex items-center justify-center mx-auto">
-              <Clock className="w-8 h-8" />
+            <div className="flex justify-center">
+              <Icon3D name="hourglass-not-done" size={60} />
             </div>
             <div className="space-y-1.5">
               <h2 className="text-lg font-bold text-ink">
@@ -466,7 +468,8 @@ function CheckoutContent() {
 
             {/* Salon Details + Payment Verification Fields */}
             <div className="bg-surface rounded-xl p-5 border border-line space-y-5">
-              <h2 className="text-sm font-bold text-ink">
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Icon3D name="credit-card" size={24} />
                 اطلاعات سالن و تایید واریز وجه
               </h2>
 

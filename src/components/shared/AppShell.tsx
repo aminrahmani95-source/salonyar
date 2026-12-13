@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { Lock, Menu, Plus } from "lucide-react";
 import { Sheet } from "./Sheet";
 import { toPersianDigits } from "@/lib/format";
+import { Icon3D, type Icon3DName } from "./Icon3D";
 
 export interface ShellNavItem {
   id: string;
@@ -12,6 +13,8 @@ export interface ShellNavItem {
   /** نام کوتاه برای نوار پایین گوشی */
   short?: string;
   icon: LucideIcon;
+  /** آیکون رنگی (اگر باشد به‌جای آیکون خطی نشان داده می‌شود) */
+  emoji?: Icon3DName;
   badge?: number;
   locked?: boolean;
 }
@@ -136,10 +139,12 @@ export function AppShell({
             onClick={() => setMoreOpen(true)}
             aria-current={inMore ? "page" : undefined}
             className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] cursor-pointer ${
-              inMore ? "text-brand font-bold" : "text-faint"
+              inMore ? "text-brand font-bold" : "text-muted"
             }`}
           >
-            <Menu className="w-5 h-5" aria-hidden />
+            <span className={`h-8 px-3 rounded-full flex items-center justify-center ${inMore ? "bg-blush" : ""}`}>
+              <Menu className="w-5 h-5" aria-hidden />
+            </span>
             بیشتر
           </button>
         </div>
@@ -173,10 +178,16 @@ function BottomTab({ item, on, onPick }: { item: ShellNavItem; on: boolean; onPi
       onClick={() => onPick(item.id)}
       aria-current={on ? "page" : undefined}
       className={`relative h-full flex flex-col items-center justify-center gap-0.5 text-[11px] cursor-pointer ${
-        on ? "text-brand font-bold" : "text-faint"
+        on ? "text-brand font-bold" : "text-muted"
       }`}
     >
-      <Icon className="w-5 h-5" aria-hidden />
+      <span className={`h-8 px-3 rounded-full flex items-center justify-center transition ${on ? "bg-blush" : ""}`}>
+        {item.emoji ? (
+          <Icon3D name={item.emoji} size={22} className={on ? "" : "opacity-80 grayscale-[35%]"} />
+        ) : (
+          <Icon className="w-5 h-5" aria-hidden />
+        )}
+      </span>
       {item.short ?? item.label}
       {!!item.badge && (
         <span className="absolute top-2 left-1/2 -translate-x-[-10px] min-w-4 h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">
@@ -195,11 +206,11 @@ function NavButton({ item, active, onPick }: { item: ShellNavItem; active: strin
       type="button"
       onClick={() => onPick(item.id)}
       aria-current={on ? "page" : undefined}
-      className={`w-full flex items-center gap-3 px-3 h-10 rounded-lg text-sm transition cursor-pointer ${
+      className={`w-full flex items-center gap-3 px-3 h-11 rounded-xl text-sm transition cursor-pointer ${
         on ? "bg-blush text-brand font-bold" : "text-ink-2 hover:bg-mist"
       }`}
     >
-      <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden />
+      {item.emoji ? <Icon3D name={item.emoji} size={22} /> : <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden />}
       <span className="flex-1 text-right truncate">{item.label}</span>
       {item.locked && <Lock className="w-3.5 h-3.5 text-faint" aria-label="قفل" />}
       {!!item.badge && (

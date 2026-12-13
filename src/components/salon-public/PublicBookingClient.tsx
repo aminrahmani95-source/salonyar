@@ -3,23 +3,16 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AtSign,
   CalendarPlus,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   Copy,
   Lock,
-  MapPin,
-  Moon,
   Phone,
   Search,
   Settings,
-  Sun,
-  Sunset,
-  Users,
   XCircle,
 } from "lucide-react";
 import { Appointment, PortfolioItem, Salon, Service, Staff } from "@/lib/types";
@@ -47,6 +40,9 @@ import { errorMessage, getBackend, type Backend } from "@/lib/backend";
 import { useLiveReload } from "@/lib/useLiveReload";
 import { salonAdminHref } from "@/lib/paths";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { Icon3D } from "@/components/shared/Icon3D";
+import { CategoryIcon } from "@/components/shared/CategoryIcon";
+import { beautyKind } from "@/lib/beauty";
 
 interface PublicBookingClientProps {
   slug: string;
@@ -399,13 +395,13 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted">
               {salon.address && (
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 salon-accent-icon" style={accentVar} aria-hidden />
+                  <Icon3D name="round-pushpin" size={18} />
                   {salon.address}
                 </span>
               )}
               {salon.phone && (
                 <a href={`tel:${salon.phone}`} className="flex items-center gap-1.5 hover:text-ink transition">
-                  <Phone className="w-4 h-4 salon-accent-icon" style={accentVar} aria-hidden />
+                  <Icon3D name="telephone-receiver" size={18} />
                   <span dir="ltr">{salon.phone}</span>
                 </a>
               )}
@@ -416,7 +412,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                   rel="noreferrer"
                   className="flex items-center gap-1.5 hover:text-ink transition"
                 >
-                  <AtSign className="w-4 h-4 salon-accent-icon" style={accentVar} aria-hidden />
+                  <Icon3D name="camera" size={18} />
                   <span dir="ltr">{salon.instagram}</span>
                 </a>
               )}
@@ -476,7 +472,10 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
         {mode === "track" ? (
           <div className="bg-surface rounded-xl p-5 border border-line space-y-4">
-            <h2 className="text-base font-bold text-ink">پیگیری و لغو نوبت</h2>
+            <h2 className="text-base font-bold text-ink flex items-center gap-2">
+              <Icon3D name="magnifying-glass-tilted-left" size={26} />
+              پیگیری و لغو نوبت
+            </h2>
             <p className="text-sm text-muted leading-relaxed">
               کد رهگیری‌ای که بعد از رزرو گرفتید و شماره موبایلتان را وارد کنید.
             </p>
@@ -526,7 +525,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             {trackResults !== null && (
               <div className="space-y-2.5">
                 {trackResults.length === 0 ? (
-                  <div className="text-center py-6 text-xs text-muted bg-canvas rounded-2xl border border-line">
+                  <div className="text-center py-6 text-sm text-muted bg-canvas rounded-2xl border border-line flex flex-col items-center gap-2">
+                    <Icon3D name="spiral-notepad" size={36} />
                     نوبتی با این کد و شماره پیدا نشد. هر دو را دوباره بررسی کنید.
                   </div>
                 ) : (
@@ -539,8 +539,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         key={apt.id}
                         className="p-4 rounded-2xl border border-line bg-canvas/70 space-y-2"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm text-ink">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-sm text-ink flex items-center gap-2">
+                            <CategoryIcon kind={beautyKind(srv?.category, srv?.name)} size={34} rounded="rounded-xl" />
                             {srv?.name || "خدمت زیبایی"}
                           </span>
                           <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${meta.badgeClass}`}>
@@ -575,8 +576,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
           </div>
         ) : confirmed ? (
           <div className="bg-surface rounded-xl p-5 sm:p-8 border border-line text-center space-y-5">
-            <div className="w-15 h-15 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8" />
+            <div className="flex justify-center">
+              <Icon3D name="party-popper" size={64} />
             </div>
             <div>
               <h2 className="text-lg font-bold text-ink">نوبت شما ثبت شد</h2>
@@ -680,48 +681,62 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 1: Services */}
             {step === 1 && (
-              <section className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <label htmlFor={serviceSearchId} className="sr-only">
-                      جستجوی خدمت
-                    </label>
-                    <Search className="w-4 h-4 text-faint absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden />
-                    <input
-                      id={serviceSearchId}
-                      type="search"
-                      value={serviceSearch}
-                      onChange={(e) => setServiceSearch(e.target.value)}
-                      placeholder="جستجوی خدمت"
-                      className="w-full h-11 pr-9 pl-3 rounded-lg border border-line bg-surface text-sm text-ink focus:outline-none focus:border-brand"
-                    />
-                  </div>
+              <section className="space-y-4">
+                <div>
+                  <p className="text-sm text-muted">سلام، خوش آمدید</p>
+                  <h2 className="text-lg font-bold text-ink">چه کاری برایتان انجام دهیم؟</h2>
                 </div>
 
-                <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      aria-pressed={selectedCategory === cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`h-9 px-4 rounded-full text-sm whitespace-nowrap transition cursor-pointer border ${
-                        selectedCategory === cat
-                          ? "bg-ink text-canvas border-ink font-bold"
-                          : "bg-surface border-line text-muted hover:text-ink"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+                <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1" role="group" aria-label="دسته‌بندی خدمات">
+                  {categories.map((cat) => {
+                    const on = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setSelectedCategory(cat)}
+                        className="flex flex-col items-center gap-1.5 shrink-0 w-[72px] cursor-pointer"
+                      >
+                        <span
+                          className={`w-16 h-16 rounded-[22px] flex items-center justify-center transition border-2 ${
+                            on ? "border-brand" : "border-transparent"
+                          } ${cat === "همه" ? "bg-surface" : ""}`}
+                        >
+                          {cat === "همه" ? (
+                            <Icon3D name="bouquet" size={34} />
+                          ) : (
+                            <CategoryIcon kind={beautyKind(cat)} size={60} rounded="rounded-[20px]" />
+                          )}
+                        </span>
+                        <span className={`text-xs truncate max-w-full ${on ? "text-ink font-bold" : "text-muted"}`}>{cat}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative">
+                  <label htmlFor={serviceSearchId} className="sr-only">
+                    جستجوی خدمت
+                  </label>
+                  <Search className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden />
+                  <input
+                    id={serviceSearchId}
+                    type="search"
+                    value={serviceSearch}
+                    onChange={(e) => setServiceSearch(e.target.value)}
+                    placeholder="جستجوی خدمت"
+                    className="w-full h-11 pr-10 pl-3 rounded-2xl border border-line bg-surface text-sm text-ink focus:outline-none focus:border-brand"
+                  />
                 </div>
 
                 {filteredServices.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
+                  <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted flex flex-col items-center gap-2">
+                    <Icon3D name="magnifying-glass-tilted-left" size={40} />
                     خدمتی با این نام پیدا نشد.
                   </p>
                 ) : (
-                  <ul className="rounded-xl border border-line bg-surface divide-y divide-line overflow-hidden">
+                  <ul className="space-y-2.5">
                     {filteredServices.map((srv) => {
                       const active = selectedService?.id === srv.id;
                       return (
@@ -734,10 +749,11 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                               setSelectedStaffId("any");
                               setSelectedTime("");
                             }}
-                            className={`w-full text-right px-4 py-3.5 flex items-center gap-3 transition cursor-pointer ${
-                              active ? "bg-blush" : "hover:bg-mist/60"
+                            className={`w-full text-right p-3 rounded-2xl border flex items-center gap-3 transition cursor-pointer ${
+                              active ? "bg-blush border-brand" : "bg-surface border-line hover:border-muted/30"
                             }`}
                           >
+                            <CategoryIcon kind={beautyKind(srv.category, srv.name)} size={52} />
                             <div className="flex-1 min-w-0">
                               <div className="text-sm font-bold text-ink">{srv.name}</div>
                               {srv.description && (
@@ -813,11 +829,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                           : "border-line hover:border-muted/40"
                       }`}
                     >
-                      <div
-                        style={{ backgroundColor: accent }}
-                        className="w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0"
-                      >
-                        <Users className="w-5 h-5" />
+                      <div className="w-12 h-12 rounded-2xl bg-blush flex items-center justify-center shrink-0">
+                        <Icon3D name="busts-in-silhouette" size={30} />
                       </div>
                       <div>
                         <div className="font-bold text-sm text-ink">اولین متخصص آزاد</div>
@@ -922,16 +935,15 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
                 <div className="space-y-4">
                   {[
-                    { key: "morning", label: "صبح", icon: Sun, list: groupedSlots.morning },
-                    { key: "afternoon", label: "بعدازظهر", icon: Sunset, list: groupedSlots.afternoon },
-                    { key: "evening", label: "عصر", icon: Moon, list: groupedSlots.evening },
+                    { key: "morning", label: "صبح", icon: "sunrise" as const, list: groupedSlots.morning },
+                    { key: "afternoon", label: "بعدازظهر", icon: "sun" as const, list: groupedSlots.afternoon },
+                    { key: "evening", label: "عصر", icon: "sunset" as const, list: groupedSlots.evening },
                   ].map((group) => {
                     if (group.list.length === 0) return null;
-                    const Icon = group.icon;
                     return (
                       <div key={group.key} className="space-y-2">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
-                          <Icon className="w-3.5 h-3.5 text-gold-ink" />
+                          <Icon3D name={group.icon} size={20} />
                           <span>{group.label}</span>
                         </div>
                         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">

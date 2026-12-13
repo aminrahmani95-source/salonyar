@@ -67,6 +67,13 @@ reset role;
 update t_ids set admin_a = (select id from public.profiles where phone = '09121111111'),
                  admin_b = (select id from public.profiles where phone = '09122222222');
 select pg_temp.check((select encrypted_password = crypt('rose-pass', encrypted_password) from auth.users where email = '09121111111@salonyar.ir'), 'owner password hashed correctly');
+-- رمز با اعداد فارسی همان رمز با اعداد انگلیسی است (برنامه هنگام ورود تبدیل می‌کند)
+select public.owner_reset_password('09121111111', 'رز۱۲۳۴۵۶');
+select pg_temp.check((select encrypted_password = crypt('رز123456', encrypted_password) from auth.users where email = '09121111111@salonyar.ir'), 'Persian digits in password normalized');
+select public.owner_reset_password('09121111111', 'rose-pass');
+select pg_temp.as_user(null);
+select pg_temp.expect_error($$select public.owner_reset_password('09121111111', 'hacked12')$$, 'permission denied');
+reset role;
 
 -- ۳) مدیر سالن A: متخصص، خدمت، سقف‌ها
 select pg_temp.as_user((select admin_a from t_ids));
@@ -201,7 +208,7 @@ select pg_temp.expect_error($$select * from public.client_error_reports$$, 'perm
 reset role;
 select pg_temp.as_user((select super_id from t_ids));
 select pg_temp.check((select count(*) from public.client_error_reports) = 1, 'super admin reads error reports');
-select pg_temp.check(public.salonyar_schema_version() = 5, 'schema version 5');
+select pg_temp.check(public.salonyar_schema_version() = 6, 'schema version 6');
 -- حذف سالن، حساب مدیرش را هم پاک می‌کند
 select public.admin_delete_salon((select salon_b from t_ids));
 reset role;

@@ -39,7 +39,7 @@ export function QrPosterCard({ salon, bookingUrl }: QrPosterCardProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       {/* Boutique Branded Poster */}
-      <div className="bg-surface rounded-3xl p-8 border border-line text-center space-y-5 shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)]">
+      <div className="bg-surface rounded-2xl p-8 border border-line text-center space-y-5">
         <div className="flex flex-col items-center gap-2.5">
           <SalonLogo
             name={salon.name}
@@ -47,13 +47,13 @@ export function QrPosterCard({ salon, bookingUrl }: QrPosterCardProps) {
             accentColor={salon.branding.accentColor}
             size="lg"
           />
-          <h3 className="text-xl font-black text-ink">{salon.name}</h3>
+          <h3 className="text-xl font-bold text-ink">{salon.name}</h3>
           <p className="text-xs text-muted">{salon.tagline}</p>
         </div>
 
         <div
           ref={qrRef}
-          className="inline-block p-4 rounded-3xl border-2 bg-surface shadow-xs"
+          className="inline-block p-4 rounded-2xl border-2 bg-surface"
           style={{ borderColor: salon.branding.accentColor }}
         >
           <QRCodeCanvas
@@ -66,7 +66,7 @@ export function QrPosterCard({ salon, bookingUrl }: QrPosterCardProps) {
         </div>
 
         <div className="space-y-1">
-          <div className="text-sm font-extrabold text-ink">
+          <div className="text-sm font-bold text-ink">
             اسکن کنید و آنلاین نوبت بگیرید
           </div>
           <div className="text-xs text-muted">
@@ -82,9 +82,9 @@ export function QrPosterCard({ salon, bookingUrl }: QrPosterCardProps) {
       </div>
 
       {/* Controls */}
-      <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5 no-print">
+      <div className="bg-surface rounded-xl p-5 border border-line space-y-5 no-print">
         <div>
-          <h3 className="text-base font-extrabold text-ink">
+          <h3 className="text-base font-bold text-ink">
             لینک و پوستر QR کد اختصاصی سالن
           </h3>
           <p className="text-xs text-muted mt-1 leading-relaxed">
@@ -127,7 +127,7 @@ export function QrPosterCard({ salon, bookingUrl }: QrPosterCardProps) {
             onClick={() => window.print()}
             className="flex items-center justify-center gap-1.5 py-3 px-4 rounded-2xl border border-line hover:bg-canvas text-ink text-xs font-bold transition cursor-pointer"
           >
-            <Printer className="w-4 h-4 text-[#C69C6D]" />
+            <Printer className="w-4 h-4 text-gold-ink" />
             <span>چاپ پوستر</span>
           </button>
           <button

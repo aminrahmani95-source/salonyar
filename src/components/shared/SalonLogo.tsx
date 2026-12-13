@@ -25,7 +25,7 @@ export function SalonLogo({
       <img
         src={logoUrl}
         alt={name}
-        className={`${sizeClass} object-cover border border-line bg-surface shrink-0 shadow-[0_6px_18px_-8px_rgba(38,19,27,0.18)]`}
+        className={`${sizeClass} object-cover border border-line bg-surface shrink-0`}
       />
     );
   }
@@ -34,7 +34,7 @@ export function SalonLogo({
   return (
     <div
       style={{ backgroundColor: accentColor }}
-      className={`${sizeClass} text-white font-extrabold flex items-center justify-center shrink-0 shadow-[0_8px_20px_-8px_rgba(38,19,27,0.3)] ring-1 ring-white/25`}
+      className={`${sizeClass} text-white font-bold flex items-center justify-center shrink-0 ring-1 ring-white/25`}
     >
       {initial}
     </div>

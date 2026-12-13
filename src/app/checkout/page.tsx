@@ -11,7 +11,6 @@ import {
   Copy,
   CreditCard,
   Search,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 import {
@@ -24,6 +23,7 @@ import { formatPrice, isValidIranPhone } from "@/lib/format";
 import { ExtensionKey, PlanId, PurchaseOrder, SalonExtensions } from "@/lib/types";
 import { errorMessage, getBackend } from "@/lib/backend";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { BrandMark } from "@/components/shared/BrandMark";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -165,11 +165,11 @@ function CheckoutContent() {
       <header className="bg-surface/85 backdrop-blur-md border-b border-line sticky top-0 z-20">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2D111C] to-[#8B324F] text-[#F3E6D8] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <Link href="/" aria-label="صفحه‌ی اصلی">
+              <BrandMark />
+            </Link>
             <div>
-              <h1 className="text-base sm:text-lg font-black text-ink">
+              <h1 className="text-base sm:text-lg font-bold text-ink">
                 ثبت سفارش و پرداخت اشتراک
               </h1>
               <p className="hidden sm:block text-xs text-muted mt-0.5">
@@ -195,7 +195,7 @@ function CheckoutContent() {
         <div
           role="tablist"
           aria-label="ثبت یا پیگیری سفارش"
-          className="inline-flex gap-2 bg-surface p-1.5 rounded-2xl border border-line shadow-[0_6px_20px_-12px_rgba(38,19,27,0.12)]"
+          className="inline-flex gap-2 bg-surface p-1.5 rounded-2xl border border-line"
         >
           <button
             type="button"
@@ -226,9 +226,9 @@ function CheckoutContent() {
         </div>
 
         {tab === "track" ? (
-          <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+          <div className="bg-surface rounded-xl p-5 border border-line space-y-5">
             <div>
-              <h2 className="text-sm font-extrabold text-ink">
+              <h2 className="text-sm font-bold text-ink">
                 پیگیری وضعیت پرداخت و فعال‌سازی سالن
               </h2>
               <p className="text-xs text-muted mt-0.5">
@@ -267,7 +267,7 @@ function CheckoutContent() {
               <button
                 type="submit"
                 disabled={trackLoading}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white text-xs font-bold cursor-pointer hover:opacity-95 transition"
+                className="px-5 py-2.5 rounded-xl bg-brand-fill text-white text-xs font-bold cursor-pointer hover:opacity-95 transition"
               >
                 {trackLoading ? "در حال بررسی..." : "بررسی"}
               </button>
@@ -291,7 +291,7 @@ function CheckoutContent() {
                       className="p-4 rounded-2xl border border-line bg-canvas/70 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="font-extrabold text-sm text-ink">{ord.salonName}</div>
+                        <div className="font-bold text-sm text-ink">{ord.salonName}</div>
                         <span
                           className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
                             ord.status === "approved"
@@ -325,7 +325,7 @@ function CheckoutContent() {
                       {ord.status === "approved" && (
                         <Link
                           href="/login"
-                          className="inline-block px-4 py-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white text-xs font-bold"
+                          className="inline-block px-4 py-2 rounded-xl bg-brand-fill text-white text-xs font-bold"
                         >
                           ورود به دفتر نوبت سالن
                         </Link>
@@ -337,12 +337,12 @@ function CheckoutContent() {
             )}
           </div>
         ) : submittedOrder ? (
-          <div className="bg-surface rounded-3xl p-7 sm:p-8 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center space-y-5">
+          <div className="bg-surface rounded-2xl p-7 sm:p-8 border border-line text-center space-y-5">
             <div className="w-16 h-16 rounded-2xl bg-cream/70 border border-line text-gold-ink flex items-center justify-center mx-auto">
               <Clock className="w-8 h-8" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-lg font-black text-ink">
+              <h2 className="text-lg font-bold text-ink">
                 سفارش شما ثبت شد و در انتظار تایید پرداخت است
               </h2>
               <p className="text-xs text-muted leading-relaxed">
@@ -353,7 +353,7 @@ function CheckoutContent() {
             </div>
             <div className="bg-canvas rounded-2xl px-6 py-4 border border-line inline-block">
               <div className="text-[11px] text-muted">کد رهگیری سفارش شما</div>
-              <div className="text-xl font-black text-brand mt-1 tracking-wider" dir="ltr">
+              <div className="text-xl font-bold text-brand mt-1 tracking-wider" dir="ltr">
                 {submittedOrder.orderCode}
               </div>
             </div>
@@ -365,7 +365,7 @@ function CheckoutContent() {
                   setTrackPhone(submittedOrder.ownerPhone);
                   setTab("track");
                 }}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-brand-fill text-white text-xs font-bold cursor-pointer"
               >
                 پیگیری وضعیت سفارش
               </button>
@@ -380,11 +380,11 @@ function CheckoutContent() {
         ) : (
           <form onSubmit={handleSubmitOrder} className="space-y-5">
             {/* Plan Selector + Luxury Velvet-Rose & Gold Bank Card */}
-            <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+            <div className="bg-surface rounded-xl p-5 border border-line space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs text-muted">پلن انتخابی شما</div>
-                  <div className="text-base font-black text-ink mt-0.5">
+                  <div className="text-base font-bold text-ink mt-0.5">
                     {orderSummary.title}
                   </div>
                 </div>
@@ -410,7 +410,7 @@ function CheckoutContent() {
               </div>
 
               {/* Luxury Velvet-Rose & Champagne Gold Bank Card */}
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2D111C] via-[#591E33] to-[#8B324F] text-white p-6 shadow-[0_20px_45px_-16px_rgba(45,17,28,0.6)] border border-[#C69C6D]/40 space-y-5">
+              <div className="relative overflow-hidden rounded-2xl bg-[#2D111C] text-white p-6 border border-[#C69C6D]/40 space-y-5">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-[#C69C6D]/20 blur-2xl"
@@ -420,14 +420,14 @@ function CheckoutContent() {
                     {/* Gold EMV Chip */}
                     <span
                       aria-hidden="true"
-                      className="w-9 h-7 rounded-lg bg-gradient-to-br from-cream via-[#C69C6D] to-[#9A7248] border border-white/30 shadow-inner inline-block"
+                      className="w-9 h-7 rounded-lg bg-[#C69C6D] border border-white/30 shadow-inner inline-block"
                     />
                     <span className="text-xs text-[#F3E6D8] font-semibold flex items-center gap-1.5">
-                      <CreditCard className="w-3.5 h-3.5 text-[#C69C6D]" />
+                      <CreditCard className="w-3.5 h-3.5 text-gold-ink" />
                       <span>مبلغ قابل پرداخت (ماهانه)</span>
                     </span>
                   </div>
-                  <span className="text-lg sm:text-xl font-black text-[#F3E6D8]">
+                  <span className="text-lg sm:text-xl font-bold text-[#F3E6D8]">
                     {formatPrice(orderSummary.amountToman)}
                   </span>
                 </div>
@@ -456,7 +456,7 @@ function CheckoutContent() {
                     {copiedCard ? (
                       <Check className="w-3.5 h-3.5 text-emerald-300" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5 text-[#C69C6D]" />
+                      <Copy className="w-3.5 h-3.5 text-gold-ink" />
                     )}
                     <span>{copiedCard ? "کپی شد" : "کپی شماره کارت"}</span>
                   </button>
@@ -465,8 +465,8 @@ function CheckoutContent() {
             </div>
 
             {/* Salon Details + Payment Verification Fields */}
-            <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
-              <h2 className="text-sm font-extrabold text-ink">
+            <div className="bg-surface rounded-xl p-5 border border-line space-y-5">
+              <h2 className="text-sm font-bold text-ink">
                 اطلاعات سالن و تایید واریز وجه
               </h2>
 
@@ -587,7 +587,7 @@ function CheckoutContent() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition shadow-[0_12px_28px_-10px_rgba(139,50,79,0.55)]"
+                className="w-full py-3.5 rounded-2xl bg-brand-fill hover:opacity-95 text-white text-sm font-bold cursor-pointer disabled:opacity-60 transition"
               >
                 {submitting ? "در حال ثبت سفارش..." : "ثبت سفارش و ارسال برای تایید پرداخت"}
               </button>

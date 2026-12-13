@@ -1,314 +1,182 @@
 import Link from "next/link";
-import {
-  ArrowLeft,
-  BellRing,
-  CalendarCheck2,
-  CheckCircle2,
-  CreditCard,
-  Layers,
-  LogIn,
-  QrCode,
-  Shield,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { salonPublicHref } from "@/lib/paths";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { BrandMark } from "@/components/shared/BrandMark";
+
+const FEATURES = [
+  {
+    title: "تقویم روزانه برای هر متخصص",
+    text: "همه‌ی نوبت‌های روز را ستون‌به‌ستون می‌بینید. روی جای خالی بزنید و نوبت تلفنی را در چند ثانیه ثبت کنید.",
+  },
+  {
+    title: "صفحه‌ی رزرو با لینک و QR",
+    text: "مشتری بدون نصب برنامه و بدون ثبت‌نام، خدمت و ساعت را انتخاب می‌کند. لینک را در اینستاگرام بگذارید یا QR را چاپ کنید.",
+  },
+  {
+    title: "پرونده‌ی مشتری و یادآوری ترمیم",
+    text: "سابقه‌ی هر مشتری کنار نوبتش است و وقتی موعد ترمیم ناخن یا رنگ ریشه رسید، فهرستش آماده است.",
+  },
+  {
+    title: "روی گوشی و کامپیوتر",
+    text: "پذیرش پشت کامپیوتر کار می‌کند و مدیر از گوشی؛ با حالت روشن و تیره، و اگر اینترنت قطع شد کارها صف می‌شوند.",
+  },
+];
+
+/** پیش‌نمایش ساده‌ی تقویم سالن (همان ظاهر واقعی برنامه) */
+function CalendarPreview() {
+  const cols = [
+    { name: "سارا", items: [{ top: 8, h: 26, who: "نگار · رنگ مو", tone: "bg-blush border-brand" }] },
+    {
+      name: "مریم",
+      items: [
+        { top: 0, h: 18, who: "پریسا · فیشیال", tone: "bg-blush border-brand" },
+        { top: 44, h: 16, who: "شیما · مانیکور", tone: "bg-emerald-50 border-emerald-600" },
+      ],
+    },
+    { name: "نیلوفر", items: [{ top: 22, h: 20, who: "الهام · ترمیم", tone: "bg-amber-50 border-amber-500" }] },
+  ];
+  return (
+    <div className="rounded-2xl border border-line bg-surface overflow-hidden" aria-hidden>
+      <div className="flex items-center justify-between px-4 h-12 border-b border-line">
+        <span className="text-sm font-bold text-ink">یکشنبه ۲۲ آذر</span>
+        <span className="h-8 px-3 rounded-lg bg-brand-fill text-white text-xs font-bold flex items-center">نوبت جدید</span>
+      </div>
+      <div className="flex border-b border-line text-xs">
+        <div className="w-10 shrink-0" />
+        {cols.map((c) => (
+          <div key={c.name} className="flex-1 px-2 py-2 border-r border-line flex items-center gap-1.5">
+            <span className="w-6 h-6 rounded-full bg-mist text-ink-2 font-bold flex items-center justify-center">{c.name[0]}</span>
+            <span className="font-bold text-ink">{c.name}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex h-64">
+        <div className="w-10 shrink-0 relative text-[11px] text-faint">
+          {["۱۱", "۱۲", "۱۳", "۱۴", "۱۵"].map((h, i) => (
+            <span key={h} className="absolute inset-x-0 text-center" style={{ top: `${(i + 1) * 16 - 3}%` }}>
+              {h}
+            </span>
+          ))}
+        </div>
+        {cols.map((c) => (
+          <div key={c.name} className="flex-1 relative border-r border-line">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="absolute inset-x-0 border-t border-line" style={{ top: `${i * 16}%` }} />
+            ))}
+            {c.items.map((it) => (
+              <div
+                key={it.who}
+                className={`absolute inset-x-1 rounded-md border-r-[3px] px-1.5 py-1 text-[11px] font-bold text-ink overflow-hidden ${it.tone}`}
+                style={{ top: `${it.top + 2}%`, height: `${it.h}%` }}
+              >
+                {it.who}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function PlatformHomePage() {
+  const demoBooking = `${salonPublicHref("rosegold")}&demo=1`;
   return (
-    <div className="min-h-dvh bg-canvas text-ink flex flex-col justify-between relative overflow-x-clip">
-      {/* Subtle Silk Ambient Glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-80"
-        style={{
-          background:
-            "radial-gradient(circle at 80% 15%, var(--glow-1), transparent 55%), radial-gradient(circle at 18% 12%, var(--glow-2), transparent 50%)",
-        }}
-      />
-
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-20 bg-canvas/85 backdrop-blur-md border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2D111C] via-[#6E223B] to-[#8B324F] text-[#F3E6D8] flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(139,50,79,0.5)]">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="font-black text-base text-ink tracking-tight">سالن‌یار</div>
-              <div className="hidden sm:block text-[11px] text-muted">
-                پلتفرم لوکس مدیریت و رزرواسیون سالن‌های زیبایی
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
+    <div className="min-h-dvh bg-canvas text-ink flex flex-col">
+      <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-line">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="سالن‌یار، صفحه‌ی اصلی">
+            <BrandMark />
+            <span className="font-bold text-lg text-ink">سالن‌یار</span>
+          </Link>
+          <nav className="hidden md:flex items-center gap-7 text-sm text-muted" aria-label="پیوندهای اصلی">
+            <a href="#features" className="hover:text-ink">امکانات</a>
+            <Link href="/plans" className="hover:text-ink">تعرفه‌ها</Link>
+            <Link href="/demo" className="hover:text-ink">دموی دفتر سالن</Link>
+          </nav>
+          <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link
-              href="/login"
-              className="px-3.5 py-2 rounded-xl border border-line bg-surface/90 hover:bg-blush/60 text-ink text-xs font-bold whitespace-nowrap transition"
-            >
-              <span className="sm:hidden">ورود</span>
-              <span className="hidden sm:inline">ورود مدیر سالن</span>
+            <Link href="/login" className="h-9 px-3 rounded-lg text-sm font-bold text-ink-2 hover:bg-mist flex items-center">
+              ورود
             </Link>
-            <Link
-              href="/plans"
-              className="px-4 py-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 text-white text-xs font-bold whitespace-nowrap transition shadow-[0_8px_20px_-8px_rgba(139,50,79,0.55)]"
-            >
-              <span className="sm:hidden">تعرفه‌ها</span>
-              <span className="hidden sm:inline">تعرفه‌ها و خرید</span>
+            <Link href="/plans" className="h-9 px-4 rounded-lg bg-brand-fill text-white text-sm font-bold flex items-center">
+              شروع
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-14 w-full">
-        {/* Editorial Hero + Interactive Preview Card */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Editorial Copy */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-right">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold bg-blush text-brand px-3.5 py-1.5 rounded-full border border-line">
-              <span className="w-2 h-2 rounded-full bg-[#C69C6D]" />
-              <span>طراحی‌شده ویژه آرایشگاه‌ها و کلینیک‌های زیبایی بانوان</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-ink leading-[1.22]">
-              تجربه لوکس نوبت‌دهی؛{" "}
-              <span className="text-brand">در تراز زیباییِ برند سالن شما</span>
+      <main className="flex-1">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-14 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+          <div className="space-y-6">
+            <p className="text-sm font-bold text-brand">نوبت‌دهی برای آرایشگاه‌ها و کلینیک‌های زیبایی</p>
+            <h1 className="text-[2rem] sm:text-5xl font-bold leading-[1.25] text-ink">
+              نوبت‌های سالن‌تان،
+              <br />
+              مرتب و یک‌جا.
             </h1>
-
-            <p className="text-sm sm:text-[15px] text-muted leading-relaxed max-w-xl mx-auto lg:mx-0">
-              از دفتر نوبت دیجیتال برای پذیرش تلفنی و حضوری تا صفحه رزرو آنلاین اختصاصی با پوستر
-              QR، پرونده مشتریان و یادآوری هوشمند موعد ترمیم — دقیقاً به اندازه نیاز سالن شما.
+            <p className="text-base text-muted leading-8 max-w-lg">
+              دفتر کاغذی و پیام‌های پراکنده را کنار بگذارید. نوبت‌های تلفنی و آنلاین در یک تقویم جمع می‌شوند و
+              هر متخصص برنامه‌ی خودش را دارد.
             </p>
-
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-              <Link
-                href="/plans"
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#8B324F] to-[#4E192B] hover:opacity-95 text-white text-sm font-bold transition flex items-center gap-2 shadow-[0_14px_30px_-10px_rgba(139,50,79,0.55)]"
-              >
-                <span>مشاهده و مقایسه پلن‌ها</span>
-                <ArrowLeft className="w-4 h-4" />
+            <div className="flex flex-wrap gap-3">
+              <Link href="/demo" className="h-12 px-6 rounded-xl bg-brand-fill text-white text-sm font-bold flex items-center gap-2">
+                دفتر سالن را امتحان کنید
+                <ArrowLeft className="w-4 h-4" aria-hidden />
               </Link>
-              <Link
-                href={`${salonPublicHref("rosegold")}&demo=1`}
-                className="px-6 py-3.5 rounded-2xl bg-surface border border-line hover:border-[#C69C6D] text-ink text-sm font-bold transition shadow-[0_8px_24px_-12px_rgba(38,19,27,0.12)]"
-              >
-                مشاهده دموی زنده رزرو
+              <Link href={demoBooking} className="h-12 px-6 rounded-xl border border-line bg-surface text-sm font-bold text-ink flex items-center hover:bg-mist">
+                صفحه‌ی رزرو مشتری
               </Link>
             </div>
-
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-2 text-xs text-muted">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C69C6D]" />
-                راه‌اندازی با لوگو و رنگ برند سالن
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C69C6D]" />
-                شیفت مجزا برای هر متخصص
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C69C6D]" />
-                بدون کارمزد به ازای هر نوبت
-              </span>
-            </div>
+            <p className="text-xs text-faint">دمو بدون ثبت‌نام است و چیزی ذخیره نمی‌شود.</p>
           </div>
+          <CalendarPreview />
+        </section>
 
-          {/* Editorial Digital Salon Pass / QR Booking Preview Card */}
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-md">
-              {/* Soft Champagne backdrop card */}
-              <div
-                aria-hidden="true"
-                className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-blush via-[#F3E6D8]/70 to-transparent blur-sm -rotate-2"
-              />
-
-              <div className="relative rounded-3xl bg-surface border border-line shadow-[0_22px_55px_-18px_rgba(38,19,27,0.2)] overflow-hidden">
-                {/* Velvet Plum Salon Card Header */}
-                <div className="bg-gradient-to-br from-[#2D111C] via-[#451729] to-[#6E223B] text-white p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-cream text-ink font-black text-base flex items-center justify-center shadow-sm">
-                        ر
-                      </div>
-                      <div>
-                        <div className="font-extrabold text-sm">سالن زیبایی رزگلد</div>
-                        <div className="text-[11px] text-[#E6CED7]">
-                          استودیو تخصصی مو، ناخن و اسکین‌کر
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/12 text-[#F3E6D8] border border-[#C69C6D]/40">
-                      پاس رزرو آنلاین
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
-                    <div className="rounded-2xl bg-white/10 border border-white/10 p-3">
-                      <div className="text-[10px] text-[#E6CED7]">خدمت انتخابی</div>
-                      <div className="text-xs font-bold mt-0.5">بالیاژ و احیای مو</div>
-                    </div>
-                    <div className="rounded-2xl bg-white/10 border border-white/10 p-3">
-                      <div className="text-[10px] text-[#E6CED7]">متخصص</div>
-                      <div className="text-xs font-bold mt-0.5">سارا رضایی</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-3 bg-canvas border border-line rounded-2xl p-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-blush text-brand flex items-center justify-center">
-                        <CalendarCheck2 className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-muted">زمان تاییدشده نوبت</div>
-                        <div className="text-xs font-extrabold text-ink mt-0.5">
-                          پنج‌شنبه • ساعت ۱۶:۳۰
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      تایید قطعی
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 pt-1">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-xl border border-line bg-canvas flex items-center justify-center text-ink">
-                        <QrCode className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-ink">پوستر QR اختصاصی</div>
-                        <div className="text-[11px] text-muted flex items-center gap-1 mt-0.5">
-                          <BellRing className="w-3 h-3 text-[#C69C6D]" />
-                          <span>یادآور ترمیم خودکار: ۴۵ روز بعد</span>
-                        </div>
-                      </div>
-                    </div>
-                    <Link
-                      href={`${salonPublicHref("rosegold")}&demo=1`}
-                      className="px-3 py-1.5 rounded-xl bg-blush hover:bg-brand-fill text-brand hover:text-white text-[11px] font-bold transition shrink-0"
-                    >
-                      امتحان کنید
-                    </Link>
-                  </div>
-                </div>
-              </div>
+        <section id="features" className="border-t border-line bg-surface">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-3 gap-10">
+            <div>
+              <h2 className="text-2xl font-bold text-ink leading-snug">آنچه هر روز در سالن لازم دارید</h2>
+              <p className="text-sm text-muted mt-3 leading-7">
+                فقط امکاناتی که به کار سالن می‌آید؛ بقیه را هر وقت لازم شد به پلن‌تان اضافه کنید.
+              </p>
             </div>
+            <ol className="lg:col-span-2 grid sm:grid-cols-2 gap-x-10 gap-y-9">
+              {FEATURES.map((f, i) => (
+                <li key={f.title} className="space-y-2">
+                  <div className="text-sm font-bold text-faint">{String(i + 1).padStart(2, "0").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</div>
+                  <h3 className="text-base font-bold text-ink">{f.title}</h3>
+                  <p className="text-sm text-muted leading-7">{f.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* 4 Crisp Route Cards */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link
-            href="/plans"
-            className="bg-surface rounded-3xl p-5 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] hover:border-brand hover:-translate-y-0.5 transition flex flex-col justify-between gap-4 group"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-blush text-brand flex items-center justify-center group-hover:bg-brand-fill group-hover:text-white transition">
-              <Layers className="w-5 h-5" />
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <div className="rounded-2xl bg-[#1E1216] text-white px-6 sm:px-10 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <h2 className="text-xl sm:text-2xl font-bold">پلن مناسب سالن‌تان را بسازید</h2>
+              <p className="text-sm text-white/70">قیمت به تومان و ماهانه؛ هر امکانی را جدا اضافه یا کم کنید.</p>
             </div>
-            <div>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-ink">پلن‌ها و مقایسه</h2>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C69C6D] opacity-0 group-hover:opacity-100 transition" />
-              </div>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                بررسی پلن‌ها، مقایسه امکانات و ساخت پلن اختصاصی سالن
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/checkout"
-            className="bg-surface rounded-3xl p-5 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] hover:border-brand hover:-translate-y-0.5 transition flex flex-col justify-between gap-4 group"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-cream/70 text-gold-ink flex items-center justify-center group-hover:bg-[#2D111C] group-hover:text-[#F3E6D8] transition">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-ink">ثبت و پیگیری سفارش</h2>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C69C6D] opacity-0 group-hover:opacity-100 transition" />
-              </div>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                پرداخت اشتراک، ثبت کد رهگیری و پیگیری وضعیت فعال‌سازی
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/demo"
-            className="bg-surface rounded-3xl p-5 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] hover:border-brand hover:-translate-y-0.5 transition flex flex-col justify-between gap-4 group"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-blush text-brand flex items-center justify-center group-hover:bg-brand-fill group-hover:text-white transition">
-              <CalendarCheck2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-ink">دموی زنده دفتر سالن</h2>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C69C6D] opacity-0 group-hover:opacity-100 transition" />
-              </div>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                بازدید از محیط کامل پنل مدیریت و دفتر نوبت بدون نیاز به ثبت‌نام
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/login"
-            className="bg-surface rounded-3xl p-5 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] hover:border-brand hover:-translate-y-0.5 transition flex flex-col justify-between gap-4 group"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-blush text-brand flex items-center justify-center group-hover:bg-brand-fill group-hover:text-white transition">
-              <LogIn className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-ink">ورود مدیران و پذیرش</h2>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C69C6D] opacity-0 group-hover:opacity-100 transition" />
-              </div>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                ورود با شماره موبایل و رمز عبور به پنل اختصاصی سالن
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href={`${salonPublicHref("rosegold")}&demo=1`}
-            className="bg-surface rounded-3xl p-5 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] hover:border-brand hover:-translate-y-0.5 transition flex flex-col justify-between gap-4 group"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-cream/70 text-gold-ink flex items-center justify-center group-hover:bg-[#2D111C] group-hover:text-[#F3E6D8] transition">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-ink">دموی رزرو مشتری</h2>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#C69C6D] opacity-0 group-hover:opacity-100 transition" />
-              </div>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                مشاهده تجربه مشتری هنگام اسکن QR کد سالن رزگلد
-              </p>
-            </div>
-          </Link>
+            <Link href="/plans" className="h-12 px-6 rounded-xl bg-white text-[#1E1216] text-sm font-bold flex items-center gap-2 shrink-0 w-fit">
+              دیدن تعرفه‌ها
+              <ArrowLeft className="w-4 h-4" aria-hidden />
+            </Link>
+          </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-line bg-surface/80 backdrop-blur-sm py-5">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
-          <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#C69C6D]" />
-            <span>سالن‌یار — سیستم مدیریت هوشمند آرایشگاه‌های زنانه</span>
-          </span>
-          <Link
-            href="/super-admin"
-            className="flex items-center gap-1.5 hover:text-brand font-semibold transition"
-          >
-            <Shield className="w-3.5 h-3.5 text-[#C69C6D]" />
-            <span>ورود مدیر سیستم مادر</span>
-          </Link>
+      <footer className="border-t border-line">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted">
+          <span>سالن‌یار</span>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="پیوندهای پایین صفحه">
+            <Link href="/plans" className="hover:text-ink">تعرفه‌ها</Link>
+            <Link href="/checkout" className="hover:text-ink">پیگیری سفارش</Link>
+            <Link href="/login" className="hover:text-ink">ورود مدیر سالن</Link>
+            <Link href="/super-admin" className="hover:text-ink">مدیریت کل</Link>
+          </nav>
         </div>
       </footer>
     </div>

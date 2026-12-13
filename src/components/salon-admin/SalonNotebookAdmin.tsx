@@ -5,16 +5,13 @@ import Link from "next/link";
 import {
   ArrowRight,
   BellRing,
-  BookOpen,
-  Calendar,
+  CalendarDays,
   Copy,
-  Database,
   Download,
   ExternalLink,
   Eye,
   EyeOff,
   Image as ImageIcon,
-  Lock,
   LogOut,
   MessageSquare,
   Plus,
@@ -23,8 +20,8 @@ import {
   Search,
   Settings,
   Trash2,
+  UserRound,
   Users,
-  X,
 } from "lucide-react";
 import {
   Appointment,
@@ -47,6 +44,7 @@ import {
   formatDuration,
   formatPersianDate,
   formatPrice,
+  formatShortDate,
   toEnglishDigits,
   toPersianDigits,
 } from "@/lib/format";
@@ -67,6 +65,10 @@ import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { jalaliMonthKey } from "@/lib/jalali";
 import { JalaliDatePicker } from "@/components/shared/JalaliDatePicker";
+import { AppShell, type ShellNavItem } from "@/components/shared/AppShell";
+import { Sheet } from "@/components/shared/Sheet";
+import { DayCalendar, WeekStrip } from "./DayCalendar";
+import { AppointmentSheet } from "./AppointmentSheet";
 
 type Tab =
   | "notebook"
@@ -115,8 +117,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   // Notebook Filters & Quick Add
   const [aptSearch, setAptSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | AppointmentStatus>("all");
-  const [onlyToday, setOnlyToday] = useState(false);
   const [showAddBooking, setShowAddBooking] = useState(false);
+  const [showSrvForm, setShowSrvForm] = useState(false);
+  const [showStfForm, setShowStfForm] = useState(false);
+  const [calView, setCalView] = useState<"day" | "list">("day");
+  const [calDate, setCalDate] = useState(todayIso);
+  const [openApt, setOpenApt] = useState<Appointment | null>(null);
   const [nbName, setNbName] = useState("");
   const [nbPhone, setNbPhone] = useState("");
   const [nbServiceId, setNbServiceId] = useState("");
@@ -271,7 +277,6 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
     const upcoming = appointments.filter((a) => a.date >= todayIso).sort((x, y) => key(x).localeCompare(key(y)));
     const past = appointments.filter((a) => a.date < todayIso).sort((x, y) => key(y).localeCompare(key(x)));
     return [...upcoming, ...past].filter((a) => {
-      if (onlyToday && a.date !== todayIso) return false;
       if (statusFilter !== "all" && a.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -280,7 +285,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
         a.trackingCode.toLowerCase().includes(q)
       );
     });
-  }, [appointments, onlyToday, todayIso, statusFilter, aptSearch]);
+  }, [appointments, todayIso, statusFilter, aptSearch]);
 
   const filteredCustomers = useMemo(() => {
     const q = toEnglishDigits(cusSearch).trim().toLowerCase();
@@ -391,6 +396,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
     if (ok) {
       setSrvName("");
       setSrvPrice("");
+      setShowSrvForm(false);
     }
   }
 
@@ -423,6 +429,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
       pushToast(`متخصص «${name}» اضافه شد`);
       setStfName("");
       setStfSpec("");
+      setShowStfForm(false);
       await loadAll();
     } catch (err) {
       setStfError(errorMessage(err));
@@ -551,564 +558,405 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
     maxBookings > 0 ? Math.min(100, Math.round((usage.usedThisMonth / maxBookings) * 100)) : 0;
   const quotaReached = maxBookings > 0 && usage.usedThisMonth >= maxBookings;
 
-  return (
-    <div className="min-h-dvh bg-canvas pb-16">
-      {/* Minimalist Branded Header */}
-      <header className="bg-surface border-b border-line no-print">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <SalonLogo
-              name={salon.name}
-              logoUrl={salon.branding.logoUrl}
-              accentColor={accent}
-              size="md"
+  const navItems: ShellNavItem[] = [
+    { id: "notebook", label: "تقویم نوبت‌ها", short: "تقویم", icon: CalendarDays },
+    { id: "customers", label: "مشتری‌ها", short: "مشتری", icon: Users, locked: !salon.extensions.customer_directory },
+    { id: "services", label: "خدمات", icon: Scissors },
+    { id: "staff", label: "متخصص‌ها", short: "متخصص", icon: UserRound },
+    {
+      id: "retention",
+      label: "یادآوری ترمیم",
+      icon: BellRing,
+      locked: !salon.extensions.smart_retention,
+      badge: salon.extensions.smart_retention ? retentionDue.length : 0,
+    },
+    { id: "portfolio", label: "نمونه‌کارها", icon: ImageIcon, locked: !salon.extensions.portfolio },
+    { id: "qr", label: "لینک و QR", icon: QrCode, locked: !salon.extensions.online_booking },
+    { id: "settings", label: "تنظیمات", icon: Settings },
+  ];
+
+  const dayApts = appointments.filter((a) => a.date === calDate && a.status !== "cancelled");
+  const dayPending = dayApts.filter((a) => a.status === "pending").length;
+  const dayIncome = dayApts.reduce((s, a) => s + (a.priceSnapshot || 0), 0);
+  const countsByDate: Record<string, number> = {};
+  for (const a of appointments) {
+    if (a.status !== "cancelled") countsByDate[a.date] = (countsByDate[a.date] ?? 0) + 1;
+  }
+
+  const brand = (
+    <div className="flex items-center gap-2.5 min-w-0">
+      <SalonLogo name={salon.name} logoUrl={salon.branding.logoUrl} accentColor={accent} size="sm" />
+      <div className="min-w-0 hidden lg:block">
+        <div className="text-sm font-bold text-ink truncate">{salon.name}</div>
+        <div className="text-[11px] text-faint">دفتر نوبت سالن</div>
+      </div>
+    </div>
+  );
+
+  const iconBtn =
+    "w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer transition";
+
+  const headerActions = (
+    <>
+      <ThemeToggle />
+      {salon.extensions.online_booking && (
+        <Link href={salonPublicHref(salon.slug)} className={iconBtn} title="صفحه‌ی رزرو مشتری" aria-label="صفحه‌ی رزرو مشتری">
+          <ExternalLink className="w-[18px] h-[18px]" />
+        </Link>
+      )}
+      {viewerIsSuperAdmin && !isDemo && (
+        <Link href="/super-admin/" className={iconBtn} title="سیستم مادر" aria-label="بازگشت به سیستم مادر">
+          <ArrowRight className="w-[18px] h-[18px]" />
+        </Link>
+      )}
+      {isDemo ? (
+        <Link href="/" className={iconBtn} title="بازگشت" aria-label="بازگشت به صفحه‌ی اصلی">
+          <ArrowRight className="w-[18px] h-[18px]" />
+        </Link>
+      ) : (
+        <button type="button" onClick={logout} className={iconBtn} title="خروج" aria-label="خروج">
+          <LogOut className="w-[18px] h-[18px]" />
+        </button>
+      )}
+    </>
+  );
+
+  const footer = (
+    <>
+      {maxBookings > 0 && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted">نوبت‌های این ماه</span>
+            <span className={quotaReached ? "text-rose-700 font-bold" : "text-ink-2 font-semibold"}>
+              {toPersianDigits(usage.usedThisMonth)} از {toPersianDigits(maxBookings)}
+            </span>
+          </div>
+          <div className="h-1.5 bg-mist rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full ${quotaReached ? "bg-rose-600" : quotaPct >= 80 ? "bg-amber-500" : "bg-brand-fill"}`}
+              style={{ width: `${quotaPct}%` }}
             />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-extrabold text-ink">{salon.name}</h1>
-                <span className="hidden sm:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-blush text-muted">
-                  دفتر نوبت دیجیتال
-                </span>
-              </div>
-              <p className="text-[11px] text-muted mt-0.5">
-                مصرف سرور این ماه:{" "}
-                <strong className={quotaReached ? "text-rose-600" : "text-ink"}>
-                  {toPersianDigits(usage.usedThisMonth)} از{" "}
-                  {maxBookings === 0 ? "نامحدود" : toPersianDigits(maxBookings)}
-                </strong>{" "}
-                نوبت
-              </p>
-            </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            {salon.extensions.online_booking && (
-              <Link
-                href={salonPublicHref(salon.slug)}
-                className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl border border-line hover:bg-mist text-ink-2 transition"
-              >
-                <span className="hidden sm:inline">صفحه رزرو مشتری</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            )}
-            {isDemo ? (
-              <>
-                <Link
-                  href="/plans"
-                  className="flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white transition"
-                >
-                  <span>خرید و ساخت سالن</span>
-                </Link>
-                <Link
-                  href="/"
-                  className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl bg-blush hover:bg-blush-strong text-ink-2 transition"
-                >
-                  <ArrowRight className="w-3.5 h-3.5" />
-                  <span>بازگشت</span>
-                </Link>
-              </>
-            ) : (
-              <>
-                {viewerIsSuperAdmin && (
-                  <Link
-                    href="/super-admin/"
-                    className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl bg-blush hover:bg-blush-strong text-ink-2 transition"
-                  >
-                    <ArrowRight className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">سیستم مادر</span>
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={downloadBackup}
-                  className="p-2 rounded-xl border border-line text-muted hover:text-ink cursor-pointer"
-                  title="دانلود فایل پشتیبان اطلاعات سالن"
-                  aria-label="دانلود فایل پشتیبان"
-                >
-                  <Download className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="p-2 rounded-xl border border-line text-muted hover:text-ink cursor-pointer"
-                  title="خروج"
-                  aria-label="خروج"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-4 mt-5 space-y-5">
-        {isDemo && (
-          <div className="bg-gradient-to-l from-[#2D111C] to-[#5D1D33] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print shadow-[0_10px_30px_-12px_rgba(45,17,28,0.4)]">
-            <div className="space-y-0.5">
-              <div className="text-xs font-extrabold text-[#F3E6D8]">
-                حالت پیش‌نمایش و دموی تعاملی دفتر نوبت سالن
-              </div>
-              <p className="text-[11px] text-[#E6D5DA]">
-                همه‌ی بخش‌ها کار می‌کنند و می‌توانید نوبت، خدمت و متخصص اضافه کنید؛ این اطلاعات
-                آزمایشی است و با بستن صفحه پاک می‌شود.
-              </p>
-            </div>
-            <Link
-              href="/plans"
-              className="px-4 py-2 rounded-xl bg-cream hover:bg-surface text-ink text-xs font-extrabold shrink-0 text-center transition"
-            >
-              انتخاب پلن و فعال‌سازی واقعی
+          {quotaPct >= 80 && (
+            <Link href="/plans/" className="block text-xs font-bold text-brand hover:underline">
+              افزایش سهمیه
             </Link>
-          </div>
-        )}
-        {/* Quota Alert Bar */}
-        {maxBookings > 0 && (
-          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-            <div className="flex-1 space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-ink-2">
-                  سهمیه سرور ماهانه ({toPersianDigits(quotaPct)}٪ مصرف شده)
-                </span>
-                <span className="text-muted">
-                  {toPersianDigits(usage.usedThisMonth)} / {toPersianDigits(maxBookings)} نوبت
-                </span>
-              </div>
-              <div className="h-1.5 bg-blush rounded-full overflow-hidden">
-                <div
-                  style={{ width: `${quotaPct}%`, backgroundColor: quotaReached ? "#E11D48" : accent }}
-                  className="h-full rounded-full transition-all"
-                />
-              </div>
-            </div>
-            {quotaReached && (
-              <Link
-                href="/plans/"
-                className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0 text-center"
-              >
-                سقف تکمیل شد — ارتقای سهمیه
-              </Link>
-            )}
-          </div>
-        )}
-
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label="بخش‌های مدیریت سالن"
-          className="flex sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 no-print"
-        >
-          {(
-            [
-              { id: "notebook", label: "دفتر نوبت", icon: BookOpen, locked: false },
-              { id: "services", label: "خدمات", icon: Scissors, locked: false },
-              { id: "staff", label: "متخصصین و شیفت", icon: Users, locked: false },
-              {
-                id: "customers",
-                label: "بانک مشتریان",
-                icon: Database,
-                locked: !salon.extensions.customer_directory,
-              },
-              {
-                id: "retention",
-                label: "یادآوری ترمیم",
-                icon: BellRing,
-                locked: !salon.extensions.smart_retention,
-                badge: salon.extensions.smart_retention ? retentionDue.length : 0,
-              },
-              {
-                id: "portfolio",
-                label: "گالری نمونه کار",
-                icon: ImageIcon,
-                locked: !salon.extensions.portfolio,
-              },
-              {
-                id: "qr",
-                label: "لینک و QR کد",
-                icon: QrCode,
-                locked: !salon.extensions.online_booking,
-              },
-              { id: "settings", label: "برندینگ و تنظیمات", icon: Settings, locked: false },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                style={active ? { backgroundColor: accent, borderColor: accent } : undefined}
-                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
-                  active
-                    ? "text-white shadow-xs"
-                    : "bg-surface text-muted border-line hover:border-[#C69C6D]"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
-                {item.locked && <Lock className="w-3 h-3 opacity-60" />}
-                {"badge" in item && item.badge ? (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                      active ? "bg-surface text-ink" : "bg-amber-100 text-amber-900"
-                    }`}
-                  >
-                    {toPersianDigits(item.badge)}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
+          )}
         </div>
+      )}
+      {!isDemo && (
+        <button
+          type="button"
+          onClick={downloadBackup}
+          className="w-full h-9 rounded-lg border border-line text-xs font-bold text-ink-2 hover:bg-mist flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Download className="w-4 h-4" aria-hidden />
+          دانلود پشتیبان
+        </button>
+      )}
+    </>
+  );
 
+  const banner = isDemo ? (
+    <div className="no-print bg-[#1E1216] text-white">
+      <div className="max-w-6xl mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3 text-xs">
+        <span className="text-white/85">نسخه‌ی آزمایشی: هرچه اینجا ثبت کنید با بستن صفحه پاک می‌شود.</span>
+        <Link href="/plans" className="shrink-0 font-bold underline underline-offset-4">
+          ساخت سالن واقعی
+        </Link>
+      </div>
+    </div>
+  ) : quotaReached ? (
+    <div className="no-print bg-rose-50 border-b border-rose-200 text-rose-800">
+      <div className="max-w-6xl mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3 text-xs">
+        <span>سقف نوبت این ماه تمام شده؛ نوبت جدید ثبت نمی‌شود.</span>
+        <Link href="/plans/" className="shrink-0 font-bold underline underline-offset-4">
+          افزایش سهمیه
+        </Link>
+      </div>
+    </div>
+  ) : null;
+
+  function openNewBooking(preset?: { staffId?: string; time?: string; date?: string }) {
+    setNbError("");
+    if (preset?.date) setNbDate(preset.date);
+    if (preset?.staffId) {
+      // اگر خدمت فعلی را این متخصص انجام نمی‌دهد، اولین خدمت او را انتخاب کن
+      const current = services.find((s) => s.id === nbServiceId);
+      if (current && !current.staffIds.includes(preset.staffId)) {
+        const other = services.find((s) => s.active && s.staffIds.includes(preset.staffId!));
+        if (other) setNbServiceId(other.id);
+      }
+      setNbStaffId(preset.staffId);
+    }
+    setNbTime(preset?.time ?? "");
+    setShowAddBooking(true);
+  }
+
+  return (
+    <>
+    <AppShell
+      brand={brand}
+      nav={navItems}
+      bottomIds={["notebook", "customers", "services", "staff"]}
+      active={tab}
+      onSelect={(id) => setTab(id as Tab)}
+      primaryAction={{
+        label: "نوبت جدید",
+        onClick: () => openNewBooking({ date: tab === "notebook" && calDate >= todayIso ? calDate : todayIso }),
+        disabled: quotaReached,
+      }}
+      headerActions={headerActions}
+      footer={footer}
+      banner={banner}
+    >
+      <div className="space-y-5">
         {/* 1. NOTEBOOK TAB */}
         {tab === "notebook" && <ErrorBoundary area="دفتر نوبت">{(
           <div className="space-y-4">
-            {/* Compact Operational Summary Strip */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line">
-                <div className="text-[11px] text-muted">نوبت‌های امروز</div>
-                <div className="text-lg font-black text-ink mt-0.5">
-                  {toPersianDigits(notebookStats.todayApts)}
-                </div>
+            <div className="flex items-center justify-between gap-3">
+              <div role="tablist" aria-label="نمای نوبت‌ها" className="inline-flex p-0.5 rounded-lg bg-mist border border-line">
+                {(
+                  [
+                    { id: "day", label: "روز" },
+                    { id: "list", label: "فهرست" },
+                  ] as const
+                ).map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={calView === v.id}
+                    onClick={() => setCalView(v.id)}
+                    className={`h-8 px-4 rounded-md text-sm cursor-pointer ${
+                      calView === v.id ? "bg-surface text-ink font-bold border border-line" : "text-muted"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
               </div>
-              <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line">
-                <div className="text-[11px] text-muted">در انتظار تایید</div>
-                <div className="text-lg font-black text-amber-700 mt-0.5">
-                  {toPersianDigits(notebookStats.pendingApts)}
+              {calView === "day" ? (
+                <div className="text-xs text-muted text-left">
+                  {toPersianDigits(dayApts.length)} نوبت
+                  {dayPending > 0 && <span className="text-amber-700 font-bold"> · {toPersianDigits(dayPending)} در انتظار</span>}
+                  {dayIncome > 0 && <span className="hidden sm:inline"> · {formatPrice(dayIncome)}</span>}
                 </div>
-              </div>
-              <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line">
-                <div className="text-[11px] text-muted">ارزش نوبت‌های فعال</div>
-                <div className="text-sm sm:text-base font-black text-emerald-700 mt-1 leading-tight">
-                  {formatPrice(notebookStats.activeRevenue)}
+              ) : (
+                <div className="text-xs text-muted">
+                  {toPersianDigits(notebookStats.pendingApts)} در انتظار تایید
                 </div>
-              </div>
+              )}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={aptSearch}
-                  onChange={(e) => setAptSearch(e.target.value)}
-                  placeholder="جستجو نام، موبایل یا کد پیگیری..."
-                  className="w-full pr-10 pl-3.5 py-2.5 rounded-2xl border border-line bg-surface text-xs focus:outline-none focus:border-brand"
+            {calView === "day" ? (
+              <>
+                <WeekStrip date={calDate} todayIso={todayIso} onChange={setCalDate} countsByDate={countsByDate} />
+                <DayCalendar
+                  date={calDate}
+                  todayIso={todayIso}
+                  staff={staff}
+                  appointments={appointments}
+                  services={services}
+                  slotMinutes={salon.slotIntervalMinutes || 30}
+                  onOpen={setOpenApt}
+                  onEmptySlot={(staffId, time) => {
+                    if (quotaReached) return;
+                    if (calDate < todayIso) return;
+                    openNewBooking({ staffId, time, date: calDate });
+                  }}
                 />
-              </div>
-
-              <button
-                type="button"
-                disabled={quotaReached}
-                onClick={() => setShowAddBooking((v) => !v)}
-                style={{ backgroundColor: accent }}
-                className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
-              >
-                {showAddBooking ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                <span>{showAddBooking ? "بستن فرم" : "ثبت نوبت در دفتر (تلفنی / حضوری)"}</span>
-              </button>
-            </div>
-
-            {/* Notebook Quick Add Form */}
-            {showAddBooking && (
-              <form
-                onSubmit={addNotebookAppointment}
-                className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line shadow-xs space-y-4"
-              >
-                <div className="text-sm font-extrabold text-ink">
-                  ثبت نوبت جدید در دفتر سالن
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label htmlFor="nb-825" className="block text-[11px] font-bold text-muted mb-1">
-                      نام مشتری *
-                    </label>
-                    <input id="nb-825"
-                      type="text"
-                      required
-                      value={nbName}
-                      onChange={(e) => setNbName(e.target.value)}
-                      placeholder="مثلاً: سحر محمدی"
-                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="nb-838" className="block text-[11px] font-bold text-muted mb-1">
-                      شماره موبایل *
-                    </label>
-                    <input id="nb-838"
-                      type="tel"
-                      required
-                      dir="ltr"
-                      value={nbPhone}
-                      onChange={(e) => setNbPhone(e.target.value)}
-                      placeholder="09123456789"
-                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs text-right"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="nb-852" className="block text-[11px] font-bold text-muted mb-1">
-                      انتخاب خدمت *
-                    </label>
-                    <select id="nb-852"
-                      value={nbServiceId}
-                      onChange={(e) => {
-                        setNbServiceId(e.target.value);
-                        setNbStaffId("any");
-                        setNbTime("");
-                      }}
-                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
-                    >
-                      {services
-                        .filter((s) => s.active)
-                        .map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name} ({formatDuration(s.durationMinutes)})
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="nb-875" className="block text-[11px] font-bold text-muted mb-1">
-                      متخصص (فقط متخصصین این خدمت)
-                    </label>
-                    <select id="nb-875"
-                      value={nbStaffId}
-                      onChange={(e) => {
-                        setNbStaffId(e.target.value);
-                        setNbTime("");
-                      }}
-                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
-                    >
-                      <option value="any">اولین متخصص آزاد</option>
-                      {eligibleNbStaff.map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <JalaliDatePicker
-                    label="تاریخ"
-                    required
-                    min={todayIso}
-                    value={nbDate}
-                    onChange={(iso) => {
-                      setNbDate(iso);
-                      setNbTime("");
-                    }}
-                  />
-
-                  <div>
-                    <label htmlFor="nb-907" className="block text-[11px] font-bold text-muted mb-1">
-                      ساعت آزاد *
-                    </label>
-                    <select id="nb-907"
-                      required
-                      value={nbTime}
-                      onChange={(e) => setNbTime(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
-                    >
-                      <option value="">انتخاب ساعت...</option>
-                      {availableNbSlots.map((slot) => (
-                        <option key={slot.time} value={slot.time}>
-                          {toPersianDigits(slot.time)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <input
-                  type="text"
-                  value={nbNotes}
-                  onChange={(e) => setNbNotes(e.target.value)}
-                  placeholder="یادداشت (اختیاری)..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs"
-                />
-
-                {nbError && (
-                  <div className="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-xl">{nbError}</div>
-                )}
-
-                <button
-                  type="submit"
-                  style={{ backgroundColor: accent }}
-                  className="px-5 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-                >
-                  ثبت قطعی در دفتر
-                </button>
-              </form>
-            )}
-
-            {/* Status & Date Filter */}
-            <div className="flex flex-wrap items-center gap-2 pb-1">
-              <button
-                type="button"
-                onClick={() => setOnlyToday((v) => !v)}
-                style={onlyToday ? { backgroundColor: accent, borderColor: accent } : undefined}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
-                  onlyToday
-                    ? "text-white"
-                    : "bg-surface text-ink-2 border-line hover:border-[#C69C6D]"
-                }`}
-              >
-                فقط امروز
-              </button>
-              <span className="h-4 w-px bg-line mx-0.5" />
-              {(
-                [
-                  { id: "all", label: "همه" },
-                  { id: "pending", label: "در انتظار" },
-                  { id: "confirmed", label: "تایید شده" },
-                  { id: "completed", label: "انجام شد" },
-                  { id: "cancelled", label: "لغو شده" },
-                ] as const
-              ).map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => setStatusFilter(pill.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                    statusFilter === pill.id
-                      ? "bg-[#2D111C] text-[#F3E6D8]"
-                      : "bg-surface text-muted border border-line hover:border-[#C69C6D]"
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Appointments List */}
-            {filteredAppointments.length === 0 ? (
-              <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-faint text-xs border border-line">
-                نوبتی ثبت نشده است.
-              </div>
+                <p className="text-xs text-faint">برای ثبت نوبت، روی جای خالی ستون هر متخصص بزنید.</p>
+              </>
             ) : (
-              <div className="space-y-2.5">
-                {filteredAppointments.map((apt, i) => {
-                  const srv = services.find((s) => s.id === apt.serviceId);
-                  const stf = staff.find((s) => s.id === apt.staffId);
-                  const meta = STATUS_META[apt.status];
-                  const firstPast = apt.date < todayIso && (i === 0 || filteredAppointments[i - 1].date >= todayIso);
-                  return (
-                    <Fragment key={apt.id}>
-                    {firstPast && (
-                      <h3 className="text-xs font-bold text-faint pt-3 pb-1 px-1">نوبت‌های گذشته</h3>
-                    )}
-                    <div
-                      className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-extrabold text-sm text-ink">
-                            {apt.customerName}
-                          </span>
-                          <span
-                            className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${meta.badgeClass}`}
-                          >
-                            <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
-                            {meta.label}
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blush text-muted">
-                            {apt.source === "online" ? "رزرو آنلاین" : "دفتر سالن"}
-                          </span>
-                          <span
-                            dir="ltr"
-                            className="text-[10px] font-mono text-faint"
-                          >
-                            {apt.trackingCode}
-                          </span>
-                        </div>
+              <>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="relative flex-1 sm:max-w-sm">
+                    <Search className="w-4 h-4 text-faint absolute right-3 top-1/2 -translate-y-1/2" aria-hidden />
+                    <input
+                      type="search"
+                      aria-label="جستجوی نوبت"
+                      value={aptSearch}
+                      onChange={(e) => setAptSearch(e.target.value)}
+                      placeholder="نام، موبایل یا کد پیگیری"
+                      className="w-full h-10 pr-9 pl-3 rounded-lg border border-line bg-surface text-sm focus:outline-none focus:border-brand"
+                    />
+                  </div>
+                  <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    {(
+                      [
+                        { id: "all", label: "همه" },
+                        { id: "pending", label: "در انتظار" },
+                        { id: "confirmed", label: "تایید شده" },
+                        { id: "completed", label: "انجام شد" },
+                        { id: "cancelled", label: "لغو شده" },
+                      ] as const
+                    ).map((pill) => (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        aria-pressed={statusFilter === pill.id}
+                        onClick={() => setStatusFilter(pill.id)}
+                        className={`h-8 px-3 rounded-full text-xs whitespace-nowrap transition cursor-pointer border ${
+                          statusFilter === pill.id
+                            ? "bg-ink text-canvas border-ink font-bold"
+                            : "bg-surface text-muted border-line hover:border-muted/40"
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-                        <div className="text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
-                          <span dir="ltr">{apt.customerPhone}</span>
-                          <span>•</span>
-                          <span>
-                            <strong className="text-ink-2">{srv?.name || "-"}</strong>
-                          </span>
-                          <span>•</span>
-                          <span>متخصص: {stf?.name || "-"}</span>
-                        </div>
-
-                        <div className="text-xs font-bold text-ink">
-                          {formatPersianDate(apt.date)} • ساعت {toPersianDigits(apt.time)} •{" "}
-                          {formatPrice(apt.priceSnapshot)}
-                        </div>
-
-                        {apt.notes && (
-                          <div className="text-[11px] text-muted bg-mist px-2.5 py-1 rounded-lg">
-                            {apt.notes}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5 shrink-0">
-                        {apt.status !== "confirmed" && (
-                          <button
-                            type="button"
-                            onClick={() => updateAptStatus(apt.id, "confirmed")}
-                            className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold cursor-pointer"
-                          >
-                            تایید
-                          </button>
-                        )}
-                        {apt.status !== "completed" && (
-                          <button
-                            type="button"
-                            onClick={() => updateAptStatus(apt.id, "completed")}
-                            className="px-3 py-1.5 rounded-xl bg-blush hover:bg-blush-strong text-ink-2 text-xs font-bold cursor-pointer"
-                          >
-                            انجام شد
-                          </button>
-                        )}
-                        {apt.status !== "cancelled" && (
-                          <button
-                            type="button"
-                            onClick={() => updateAptStatus(apt.id, "cancelled")}
-                            className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
-                          >
-                            لغو
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    </Fragment>
-                  );
-                })}
-              </div>
+                {filteredAppointments.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
+                    نوبتی با این شرایط پیدا نشد.
+                  </div>
+                ) : (
+                  <ul className="rounded-xl border border-line bg-surface divide-y divide-line overflow-hidden">
+                    {filteredAppointments.map((apt, i) => {
+                      const srv = services.find((s) => s.id === apt.serviceId);
+                      const stf = staff.find((s) => s.id === apt.staffId);
+                      const meta = STATUS_META[apt.status];
+                      const firstPast =
+                        apt.date < todayIso && (i === 0 || filteredAppointments[i - 1].date >= todayIso);
+                      return (
+                        <Fragment key={apt.id}>
+                          {firstPast && (
+                            <li className="px-4 py-2 bg-mist text-xs font-bold text-faint">نوبت‌های گذشته</li>
+                          )}
+                          <li className="flex items-center gap-3 px-4 py-3 hover:bg-mist/60">
+                            <button
+                              type="button"
+                              onClick={() => setOpenApt(apt)}
+                              className="flex-1 min-w-0 flex items-center gap-3 text-right cursor-pointer"
+                            >
+                              <div className="w-14 shrink-0 text-center">
+                                <div className="text-sm font-bold text-ink">{toPersianDigits(apt.time)}</div>
+                                <div className="text-[11px] text-faint truncate">
+                                  {apt.date === todayIso ? "امروز" : formatShortDate(apt.date)}
+                                </div>
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm font-bold text-ink truncate">{apt.customerName}</div>
+                                <div className="text-xs text-muted truncate">
+                                  {srv?.name || "—"} · {stf?.name || "—"}
+                                </div>
+                              </div>
+                              <span className={`hidden sm:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${meta.badgeClass}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
+                                {meta.label}
+                              </span>
+                              <span className={`sm:hidden w-2 h-2 rounded-full shrink-0 ${meta.dotClass}`} aria-label={meta.label} />
+                            </button>
+                            {apt.status === "pending" && (
+                              <button
+                                type="button"
+                                onClick={() => updateAptStatus(apt.id, "confirmed")}
+                                className="h-8 px-3 rounded-lg bg-brand-fill text-white text-xs font-bold shrink-0 cursor-pointer"
+                              >
+                                تایید
+                              </button>
+                            )}
+                          </li>
+                        </Fragment>
+                      );
+                    })}
+                  </ul>
+                )}
+              </>
             )}
           </div>
         )}</ErrorBoundary>}
 
         {/* 2. SERVICES TAB */}
         {tab === "services" && <ErrorBoundary area="خدمات">{(
-          <div className="space-y-5">
-            <form
-              onSubmit={addService}
-              className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 sm:p-6 border border-line space-y-5"
-            >
-              <div>
-                <h3 className="font-extrabold text-sm text-ink">
-                  افزودن خدمت جدید
-                </h3>
-                <p className="text-[11px] text-muted mt-0.5">
-                  مشخصات خدمت را وارد کنید و تعیین کنید کدام متخصصین این خدمت را انجام می‌دهند.
-                </p>
-              </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted">
+                {toPersianDigits(services.filter((x) => x.active).length)} خدمت فعال
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowSrvForm(true)}
+                className="h-10 px-4 rounded-lg bg-brand-fill text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden />
+                خدمت جدید
+              </button>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {services.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
+                هنوز خدمتی ثبت نشده. اولین خدمت را اضافه کنید تا مشتری‌ها بتوانند رزرو کنند.
+              </div>
+            ) : (
+              Array.from(new Set(services.map((x) => x.category))).map((cat) => (
+                <section key={cat} className="space-y-2">
+                  <h3 className="text-xs font-bold text-faint px-1">{cat}</h3>
+                  <ul className="rounded-xl border border-line bg-surface divide-y divide-line">
+                    {services
+                      .filter((x) => x.category === cat)
+                      .map((s) => (
+                        <li key={s.id} className={`flex items-center gap-3 px-4 py-3 ${s.active ? "" : "opacity-55"}`}>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-bold text-ink truncate">{s.name}</div>
+                            <div className="text-xs text-muted truncate">
+                              {formatDuration(s.durationMinutes)} ·{" "}
+                              {s.staffIds
+                                .map((sid) => staff.find((x) => x.id === sid)?.name)
+                                .filter(Boolean)
+                                .join("، ") || "بدون متخصص"}
+                              {s.repeatCycleDays ? ` · ترمیم هر ${toPersianDigits(s.repeatCycleDays)} روز` : ""}
+                            </div>
+                          </div>
+                          <div className="text-sm font-bold text-ink shrink-0">{formatPrice(s.price)}</div>
+                          <button
+                            type="button"
+                            onClick={() => toggleServiceActive(s)}
+                            aria-label={s.active ? `پنهان کردن ${s.name} از صفحه‌ی رزرو` : `نمایش ${s.name} در صفحه‌ی رزرو`}
+                            title={s.active ? "پنهان کردن" : "نمایش"}
+                            className="w-9 h-9 rounded-lg flex items-center justify-center text-faint hover:text-ink hover:bg-mist cursor-pointer shrink-0"
+                          >
+                            {s.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`حذف ${s.name}`}
+                            onClick={() => setPendingDelete({ type: "service", id: s.id, label: s.name })}
+                            className="w-9 h-9 rounded-lg flex items-center justify-center text-faint hover:text-rose-600 hover:bg-mist cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                </section>
+              ))
+            )}
+
+            <Sheet
+              open={showSrvForm}
+              onClose={() => setShowSrvForm(false)}
+              title="خدمت جدید"
+              subtitle="نام، زمان، قیمت و متخصص‌هایی که این خدمت را انجام می‌دهند"
+              size="lg"
+              footer={
+                <button type="submit" form="srv-form" disabled={busyAction} className="w-full h-11 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60">
+                  افزودن خدمت
+                </button>
+              }
+            >
+            <form
+              id="srv-form"
+              onSubmit={addService}
+              className="space-y-5"
+            >
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="nb-1102" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1102" className="block text-xs font-bold text-muted mb-1.5">
                     نام خدمت *
                   </label>
                   <input id="nb-1102"
@@ -1117,18 +965,18 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     placeholder="مثلاً: کاشت ژل ناخن"
                     value={srvName}
                     onChange={(e) => setSrvName(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="nb-1116" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1116" className="block text-xs font-bold text-muted mb-1.5">
                     دسته‌بندی *
                   </label>
                   <select id="nb-1116"
                     value={srvCat}
                     onChange={(e) => setSrvCat(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   >
                     <option value="مو">مو</option>
                     <option value="ناخن">ناخن</option>
@@ -1140,13 +988,13 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </div>
 
                 <div>
-                  <label htmlFor="nb-1134" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1134" className="block text-xs font-bold text-muted mb-1.5">
                     مدت زمان انجام *
                   </label>
                   <select id="nb-1134"
                     value={srvDur}
                     onChange={(e) => setSrvDur(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   >
                     <option value="30">۳۰ دقیقه</option>
                     <option value="45">۴۵ دقیقه</option>
@@ -1160,7 +1008,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </div>
 
                 <div>
-                  <label htmlFor="nb-1154" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1154" className="block text-xs font-bold text-muted mb-1.5">
                     قیمت (تومان) *
                   </label>
                   <input id="nb-1154"
@@ -1170,7 +1018,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     placeholder="مثلاً: 450000"
                     value={srvPrice}
                     onChange={(e) => setSrvPrice(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>
@@ -1203,7 +1051,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                             className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                               checked
                                 ? "bg-brand-fill text-white border-brand"
-                                : "bg-surface text-muted border-line hover:border-[#C69C6D]"
+                                : "bg-surface text-muted border-line hover:border-muted/40"
                             }`}
                           >
                             <span
@@ -1252,99 +1100,92 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </div>
               </div>
 
-              <div className="flex justify-end pt-1">
-                <button
-                  type="submit"
-                  style={{ backgroundColor: accent }}
-                  className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer hover:opacity-95 transition"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>ثبت و افزودن خدمت</span>
-                </button>
-              </div>
             </form>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {services.map((s) => (
-                <div
-                  key={s.id}
-                  className={`bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border space-y-2 ${
-                    s.active ? "border-line" : "border-line opacity-60"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-bold text-sm text-ink">{s.name}</div>
-                      <div className="text-xs text-muted mt-0.5">
-                        {s.category} • {formatDuration(s.durationMinutes)} •{" "}
-                        <strong className="text-ink">{formatPrice(s.price)}</strong>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleServiceActive(s)}
-                        className="p-1.5 text-faint hover:text-ink cursor-pointer"
-                      >
-                        {s.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`حذف ${s.name}`}
-                        onClick={() =>
-                          setPendingDelete({ type: "service", id: s.id, label: s.name })
-                        }
-                        className="p-1.5 text-faint hover:text-rose-600 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {s.staffIds.map((sid) => {
-                      const st = staff.find((x) => x.id === sid);
-                      return st ? (
-                        <span
-                          key={sid}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blush text-ink-2"
-                        >
-                          {st.name}
-                        </span>
-                      ) : null;
-                    })}
-                    {s.repeatCycleDays ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
-                        چرخه ترمیم: هر {toPersianDigits(s.repeatCycleDays)} روز
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-            </div>
+            </Sheet>
           </div>
         )}</ErrorBoundary>}
 
         {/* 3. STAFF TAB */}
         {tab === "staff" && <ErrorBoundary area="متخصصین">{(
-          <div className="space-y-5">
-            <form
-              onSubmit={addStaff}
-              className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm text-ink">
-                  افزودن متخصص و برنامه کاری مجزا
-                </h3>
-                <span className="text-xs text-muted">
-                  {toPersianDigits(usage.staffCount)} از{" "}
-                  {usage.maxStaff === 0 ? "نامحدود" : toPersianDigits(usage.maxStaff)} متخصص
-                </span>
-              </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted">
+                {toPersianDigits(usage.staffCount)} از {usage.maxStaff ? toPersianDigits(usage.maxStaff) : "نامحدود"} متخصص فعال
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowStfForm(true)}
+                className="h-10 px-4 rounded-lg bg-brand-fill text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden />
+                متخصص جدید
+              </button>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {staff.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
+                هنوز متخصصی ثبت نشده.
+              </div>
+            ) : (
+              <ul className="rounded-xl border border-line bg-surface divide-y divide-line">
+                {staff.map((st) => (
+                  <li key={st.id} className={`flex items-center gap-3 px-4 py-3 ${st.active ? "" : "opacity-55"}`}>
+                    <span className="w-10 h-10 rounded-full bg-mist text-ink-2 font-bold flex items-center justify-center shrink-0">
+                      {st.name.trim().charAt(0)}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold text-ink truncate">
+                        {st.name}
+                        {st.specialty && <span className="font-normal text-muted"> · {st.specialty}</span>}
+                      </div>
+                      <div className="text-xs text-muted truncate">
+                        {toPersianDigits(st.schedule.startTime)} تا {toPersianDigits(st.schedule.endTime)} ·{" "}
+                        {PERSIAN_WEEKDAYS.filter((w) => st.schedule.workDays.includes(w.day))
+                          .map((w) => w.short)
+                          .join(" ")}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleStaffActive(st)}
+                      aria-label={st.active ? `غیرفعال کردن ${st.name}` : `فعال کردن ${st.name}`}
+                      title={st.active ? "غیرفعال کردن" : "فعال کردن"}
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-faint hover:text-ink hover:bg-mist cursor-pointer shrink-0"
+                    >
+                      {st.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`حذف ${st.name}`}
+                      onClick={() => setPendingDelete({ type: "staff", id: st.id, label: st.name })}
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-faint hover:text-rose-600 hover:bg-mist cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <Sheet
+              open={showStfForm}
+              onClose={() => setShowStfForm(false)}
+              title="متخصص جدید"
+              subtitle="نام، تخصص و روزها و ساعت‌های کاری"
+              footer={
+                <button type="submit" form="stf-form" disabled={busyAction} className="w-full h-11 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60">
+                  افزودن متخصص
+                </button>
+              }
+            >
+            <form
+              id="stf-form"
+              onSubmit={addStaff}
+              className="space-y-4"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="nb-1338" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1338" className="block text-xs font-bold text-muted mb-1.5">
                     نام و نام خانوادگی *
                   </label>
                   <input id="nb-1338"
@@ -1353,11 +1194,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     placeholder="مثلاً: شیما اکبری"
                     value={stfName}
                     onChange={(e) => setStfName(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label htmlFor="nb-1351" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1351" className="block text-xs font-bold text-muted mb-1.5">
                     تخصص *
                   </label>
                   <input id="nb-1351"
@@ -1365,35 +1206,35 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     placeholder="مثلاً: ناخن‌کار حرفه‌ای"
                     value={stfSpec}
                     onChange={(e) => setStfSpec(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label htmlFor="nb-1363" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1363" className="block text-xs font-bold text-muted mb-1.5">
                     ساعت شروع حضور
                   </label>
                   <input id="nb-1363"
                     type="time"
                     value={stfStart}
                     onChange={(e) => setStfStart(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface"
                   />
                 </div>
                 <div>
-                  <label htmlFor="nb-1374" className="block text-[11px] font-bold text-muted mb-1.5">
+                  <label htmlFor="nb-1374" className="block text-xs font-bold text-muted mb-1.5">
                     ساعت پایان حضور
                   </label>
                   <input id="nb-1374"
                     type="time"
                     value={stfEnd}
                     onChange={(e) => setStfEnd(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface"
+                    className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface"
                   />
                 </div>
               </div>
 
               <div>
-                <p className="block text-[11px] font-bold text-muted mb-1.5">
+                <p className="block text-xs font-bold text-muted mb-1.5">
                   روزهای حضور این متخصص:
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1425,68 +1266,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 <div className="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-xl">{stfError}</div>
               )}
 
-              <button
-                type="submit"
-                style={{ backgroundColor: accent }}
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>افزودن متخصص</span>
-              </button>
             </form>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {staff.map((st) => (
-                <div
-                  key={st.id}
-                  className={`bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border space-y-2.5 ${
-                    st.active ? "border-line" : "border-line opacity-60"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#2D111C] text-[#F3E6D8] font-extrabold flex items-center justify-center shrink-0">
-                        {st.name.charAt(0)}
-                      </div>
-                      <div>
-                        <div className="font-bold text-sm text-ink">{st.name}</div>
-                        <div className="text-xs text-muted">{st.specialty}</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleStaffActive(st)}
-                        className="p-1.5 text-faint hover:text-ink cursor-pointer"
-                      >
-                        {st.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`حذف ${st.name}`}
-                        onClick={() =>
-                          setPendingDelete({ type: "staff", id: st.id, label: st.name })
-                        }
-                        className="p-1.5 text-faint hover:text-rose-600 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="text-[11px] text-muted flex items-center gap-2 pt-1 border-t border-line">
-                    <Calendar className="w-3.5 h-3.5 text-ink-2" />
-                    <span>
-                      ساعت {toPersianDigits(st.schedule.startTime)} تا{" "}
-                      {toPersianDigits(st.schedule.endTime)} •{" "}
-                      {PERSIAN_WEEKDAYS.filter((w) => st.schedule.workDays.includes(w.day))
-                        .map((w) => w.label)
-                        .join("، ")}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            </Sheet>
           </div>
         )}</ErrorBoundary>}
 
@@ -1516,11 +1297,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   return (
                     <div
                       key={cus.id}
-                      className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line space-y-2.5"
+                      className="bg-surface rounded-2xl p-4 border border-line space-y-2.5"
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="font-extrabold text-sm text-ink">{cus.name}</div>
+                          <div className="font-bold text-sm text-ink">{cus.name}</div>
                           <div className="text-xs text-muted" dir="ltr">
                             {cus.phone}
                           </div>
@@ -1577,8 +1358,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <LockedExtensionCard extensionKey="smart_retention" />
           ) : (
             <div className="space-y-4">
-              <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line">
-                <h3 className="text-sm font-extrabold text-ink">
+              <div className="bg-surface rounded-2xl p-5 border border-line">
+                <h3 className="text-sm font-bold text-ink">
                   مشتریان در آستانه ترمیم یا مراجعه مجدد
                 </h3>
                 <p className="text-xs text-muted mt-1">
@@ -1588,7 +1369,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               </div>
 
               {retentionDue.length === 0 ? (
-                <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-8 text-center text-xs text-faint border border-line">
+                <div className="bg-surface rounded-2xl p-8 text-center text-xs text-faint border border-line">
                   در حال حاضر مشتری سررسیدشده‌ای برای یادآوری وجود ندارد.
                 </div>
               ) : (
@@ -1599,11 +1380,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     return (
                       <div
                         key={`${item.customerPhone}-${item.serviceId}`}
-                        className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="bg-surface rounded-2xl p-4 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-sm text-ink">
+                            <span className="font-bold text-sm text-ink">
                               {item.customerName}
                             </span>
                             <span
@@ -1675,9 +1456,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <div className="space-y-5">
               <form
                 onSubmit={addPortfolioItem}
-                className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line space-y-3"
+                className="bg-surface rounded-2xl p-5 border border-line space-y-3"
               >
-                <h3 className="text-sm font-extrabold text-ink">افزودن نمونه کار جدید</h3>
+                <h3 className="text-sm font-bold text-ink">افزودن نمونه کار جدید</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
@@ -1728,7 +1509,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 {portfolio.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] overflow-hidden border border-line group"
+                    className="bg-surface rounded-2xl overflow-hidden border border-line group"
                   >
                     <div className="aspect-[4/3] bg-blush overflow-hidden">
                       <img
@@ -1776,7 +1557,168 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             onUpdated={(updated) => setSalon(updated)}
           />
         )}</ErrorBoundary>}
-      </main>
+      </div>
+    </AppShell>
+
+      <AppointmentSheet
+        apt={openApt}
+        onClose={() => setOpenApt(null)}
+        services={services}
+        staff={staff}
+        appointments={appointments}
+        onStatus={(id, st) => void updateAptStatus(id, st)}
+      />
+
+      <Sheet
+        open={showAddBooking}
+        onClose={() => setShowAddBooking(false)}
+        title="نوبت جدید در دفتر"
+        subtitle="برای مشتری تلفنی یا حضوری"
+        size="lg"
+        footer={
+          <button
+            type="submit"
+            form="nb-form"
+            disabled={busyAction}
+            className="w-full h-11 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60"
+          >
+            ثبت نوبت
+          </button>
+        }
+      >
+              <form
+                id="nb-form"
+                onSubmit={addNotebookAppointment}
+                className="space-y-4"
+              >
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="nb-825" className="block text-xs font-bold text-muted mb-1.5">
+                      نام مشتری *
+                    </label>
+                    <input id="nb-825"
+                      type="text"
+                      required
+                      value={nbName}
+                      onChange={(e) => setNbName(e.target.value)}
+                      placeholder="مثلاً: سحر محمدی"
+                      className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="nb-838" className="block text-xs font-bold text-muted mb-1.5">
+                      شماره موبایل *
+                    </label>
+                    <input id="nb-838"
+                      type="tel"
+                      required
+                      dir="ltr"
+                      value={nbPhone}
+                      onChange={(e) => setNbPhone(e.target.value)}
+                      placeholder="09123456789"
+                      className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface text-right"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="nb-852" className="block text-xs font-bold text-muted mb-1.5">
+                      انتخاب خدمت *
+                    </label>
+                    <select id="nb-852"
+                      value={nbServiceId}
+                      onChange={(e) => {
+                        setNbServiceId(e.target.value);
+                        setNbStaffId("any");
+                        setNbTime("");
+                      }}
+                      className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface"
+                    >
+                      {services
+                        .filter((s) => s.active)
+                        .map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name} ({formatDuration(s.durationMinutes)})
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="nb-875" className="block text-xs font-bold text-muted mb-1.5">
+                      متخصص (فقط متخصصین این خدمت)
+                    </label>
+                    <select id="nb-875"
+                      value={nbStaffId}
+                      onChange={(e) => {
+                        setNbStaffId(e.target.value);
+                        setNbTime("");
+                      }}
+                      className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface"
+                    >
+                      <option value="any">اولین متخصص آزاد</option>
+                      {eligibleNbStaff.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <JalaliDatePicker
+                    label="تاریخ"
+                    required
+                    min={todayIso}
+                    value={nbDate}
+                    onChange={(iso) => {
+                      setNbDate(iso);
+                      setNbTime("");
+                    }}
+                  />
+
+                  <div className="sm:col-span-2">
+                    <div className="block text-xs font-bold text-muted mb-1.5" id="nb-time-label">
+                      ساعت آزاد *
+                    </div>
+                    {availableNbSlots.length === 0 ? (
+                      <p className="text-sm text-muted bg-mist rounded-lg px-3 py-2.5">
+                        در این روز ساعت خالی برای این خدمت و متخصص نیست.
+                      </p>
+                    ) : (
+                      <div role="group" aria-labelledby="nb-time-label" className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                        {availableNbSlots.map((slot) => (
+                          <button
+                            key={slot.time}
+                            type="button"
+                            aria-pressed={nbTime === slot.time}
+                            onClick={() => setNbTime(slot.time)}
+                            className={`h-10 rounded-lg text-sm border transition cursor-pointer ${
+                              nbTime === slot.time
+                                ? "bg-brand-fill text-white border-transparent font-bold"
+                                : "border-line text-ink hover:border-brand"
+                            }`}
+                          >
+                            {toPersianDigits(slot.time)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <input
+                  type="text"
+                  value={nbNotes}
+                  onChange={(e) => setNbNotes(e.target.value)}
+                  placeholder="یادداشت (اختیاری)..."
+                  className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface"
+                />
+
+                {nbError && (
+                  <div className="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-xl">{nbError}</div>
+                )}
+
+              </form>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}
@@ -1791,6 +1733,6 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
         onCancel={() => setPendingDelete(null)}
       />
       <ToastRegion toasts={toasts} onDismiss={dismissToast} />
-    </div>
+    </>
   );
 }

@@ -104,7 +104,7 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 text-white text-base font-bold transition cursor-pointer disabled:opacity-60 shadow-[0_12px_28px_-10px_rgba(139,50,79,0.55)]"
+          className="w-full py-3.5 rounded-2xl bg-brand-fill hover:opacity-95 text-white text-base font-bold transition cursor-pointer disabled:opacity-60"
         >
           {loading ? "در حال ورود..." : submitLabel}
         </button>

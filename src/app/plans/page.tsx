@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Crown, Layers, Minus, Sliders, Sparkles, Table2 } from "lucide-react";
+import { ArrowRight, Check, Crown, Layers, Minus, Sliders, Table2 } from "lucide-react";
 import {
   EXTENSION_CATALOG,
   PLAN_PRESETS,
@@ -13,6 +13,7 @@ import { formatPrice, toPersianDigits } from "@/lib/format";
 import { Salon, SalonExtensions } from "@/lib/types";
 import { getBackend } from "@/lib/backend";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { BrandMark } from "@/components/shared/BrandMark";
 
 type PlansTab = "presets" | "compare" | "custom";
 
@@ -86,11 +87,11 @@ export default function PlansPage() {
       <header className="bg-surface/85 backdrop-blur-md border-b border-line sticky top-0 z-20">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2D111C] to-[#8B324F] text-[#F3E6D8] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <Link href="/" aria-label="صفحه‌ی اصلی">
+              <BrandMark />
+            </Link>
             <div>
-              <h1 className="text-base sm:text-lg font-black text-ink">
+              <h1 className="text-base sm:text-lg font-bold text-ink">
                 پلن‌ها، مقایسه و ساخت اشتراک
               </h1>
               <p className="hidden sm:block text-xs text-muted mt-0.5">
@@ -123,7 +124,7 @@ export default function PlansPage() {
         <div
           role="tablist"
           aria-label="نمای پلن‌ها"
-          className="inline-flex flex-wrap gap-2 bg-surface p-1.5 rounded-2xl border border-line shadow-[0_6px_20px_-12px_rgba(38,19,27,0.12)]"
+          className="inline-flex flex-wrap gap-2 bg-surface p-1.5 rounded-2xl border border-line"
         >
           {[
             { id: "presets", label: "پلن‌های آماده", icon: Layers },
@@ -141,7 +142,7 @@ export default function PlansPage() {
                 onClick={() => setTab(item.id as PlansTab)}
                 className={`relative flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "bg-[#2D111C] text-[#F3E6D8] shadow-sm after:content-[''] after:absolute after:inset-x-3 after:bottom-1 after:h-[2px] after:rounded-full after:bg-[#C69C6D]"
+                    ? "bg-[#2D111C] text-[#F3E6D8] after:content-[''] after:absolute after:inset-x-3 after:bottom-1 after:h-[2px] after:rounded-full after:bg-[#C69C6D]"
                     : "text-muted hover:text-ink hover:bg-canvas"
                 }`}
               >
@@ -161,15 +162,15 @@ export default function PlansPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`rounded-3xl p-6 border flex flex-col justify-between gap-6 transition ${
+                  className={`rounded-xl p-5 border flex flex-col justify-between gap-6 transition ${
                     isFeatured
-                      ? "bg-gradient-to-b from-[#2D111C] via-[#3A1524] to-[#26131B] text-white border-[#C69C6D]/60 shadow-[0_24px_60px_-20px_rgba(45,17,28,0.6)] ring-1 ring-[#C69C6D]/30 relative"
-                      : "bg-surface text-ink border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)]"
+                      ? "bg-[#2D111C] text-white border-[#C69C6D]/60 ring-1 ring-[#C69C6D]/30 relative"
+                      : "bg-surface text-ink border-line"
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-extrabold">{plan.name}</span>
+                      <span className="text-sm font-bold">{plan.name}</span>
                       {isFeatured && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#C69C6D] text-[#26131B] shrink-0">
                           <Crown className="w-3 h-3" />
@@ -186,7 +187,7 @@ export default function PlansPage() {
                     </p>
                     <div className="pt-2">
                       <div
-                        className={`text-2xl font-black ${
+                        className={`text-2xl font-bold ${
                           isFeatured ? "text-[#F3E6D8]" : "text-ink"
                         }`}
                       >
@@ -194,7 +195,7 @@ export default function PlansPage() {
                       </div>
                       <div
                         className={`text-[11px] mt-0.5 ${
-                          isFeatured ? "text-[#C69C6D]" : "text-muted"
+                          isFeatured ? "text-gold-ink" : "text-muted"
                         }`}
                       >
                         اشتراک ماهانه
@@ -211,7 +212,7 @@ export default function PlansPage() {
                       <span
                         className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                           isFeatured
-                            ? "bg-[#C69C6D]/20 text-[#C69C6D]"
+                            ? "bg-[#C69C6D]/20 text-gold-ink"
                             : "bg-blush text-brand"
                         }`}
                       >
@@ -226,7 +227,7 @@ export default function PlansPage() {
                       <span
                         className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                           isFeatured
-                            ? "bg-[#C69C6D]/20 text-[#C69C6D]"
+                            ? "bg-[#C69C6D]/20 text-gold-ink"
                             : "bg-blush text-brand"
                         }`}
                       >
@@ -242,7 +243,7 @@ export default function PlansPage() {
                       <span
                         className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                           isFeatured
-                            ? "bg-[#C69C6D]/20 text-[#C69C6D]"
+                            ? "bg-[#C69C6D]/20 text-gold-ink"
                             : "bg-blush text-brand"
                         }`}
                       >
@@ -268,8 +269,8 @@ export default function PlansPage() {
                     href={`/checkout?plan=${plan.id}`}
                     className={`w-full py-3 rounded-2xl text-xs font-bold text-center transition ${
                       isFeatured
-                        ? "bg-cream text-ink hover:bg-surface shadow-sm"
-                        : "bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white hover:opacity-95"
+                        ? "bg-cream text-ink hover:bg-surface"
+                        : "bg-brand-fill text-white hover:opacity-95"
                     }`}
                   >
                     انتخاب و خرید این پلن
@@ -286,11 +287,11 @@ export default function PlansPage() {
             tabIndex={0}
             role="region"
             aria-label="جدول مقایسه پلن‌ها"
-            className="bg-surface rounded-3xl border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] overflow-x-auto"
+            className="bg-surface rounded-2xl border border-line overflow-x-auto"
           >
             <table className="w-full text-right border-separate border-spacing-0 min-w-[640px]">
               <caption className="sr-only">جدول مقایسه امکانات پلن‌های سالن‌یار</caption>
-              <thead className="sticky top-0 z-10 text-xs font-extrabold">
+              <thead className="sticky top-0 z-10 text-xs font-bold">
                 <tr>
                   <th
                     scope="col"
@@ -312,10 +313,10 @@ export default function PlansPage() {
                     className="py-4 px-4 text-center bg-[#2D111C] text-[#F3E6D8] border-b border-[#4D2334]"
                   >
                     <div className="inline-flex items-center gap-1">
-                      <Crown className="w-3.5 h-3.5 text-[#C69C6D]" />
+                      <Crown className="w-3.5 h-3.5 text-gold-ink" />
                       <span>رشد (پیشنهادی)</span>
                     </div>
-                    <div className="text-[11px] font-bold text-[#C69C6D] mt-0.5">
+                    <div className="text-[11px] font-bold text-gold-ink mt-0.5">
                       {formatPrice(PLAN_PRESETS[1].basePriceUsd * usdRate)}
                     </div>
                   </th>
@@ -402,12 +403,12 @@ export default function PlansPage() {
                     }
                     className={`p-4 rounded-2xl border text-right transition cursor-pointer flex items-start justify-between gap-3 ${
                       active
-                        ? "bg-gradient-to-br from-[#2D111C] to-[#4A1C2F] text-white border-[#C69C6D]/60 shadow-[0_12px_30px_-14px_rgba(45,17,28,0.5)]"
-                        : "bg-surface text-ink border-line hover:border-brand/50 shadow-[0_6px_20px_-14px_rgba(38,19,27,0.12)]"
+                        ? "bg-[#2D111C] text-white border-[#C69C6D]/60"
+                        : "bg-surface text-ink border-line hover:border-brand/50"
                     }`}
                   >
                     <div className="space-y-1">
-                      <div className="text-xs font-extrabold">{ext.title}</div>
+                      <div className="text-xs font-bold">{ext.title}</div>
                       <p
                         className={`text-[11px] leading-relaxed ${
                           active ? "text-[#E6CED7]" : "text-muted"
@@ -417,7 +418,7 @@ export default function PlansPage() {
                       </p>
                       <div
                         className={`text-[11px] font-bold pt-1 ${
-                          active ? "text-[#C69C6D]" : "text-brand"
+                          active ? "text-gold-ink" : "text-brand"
                         }`}
                       >
                         +{formatPrice(ext.monthlyPriceUsd * usdRate)} / ماه
@@ -437,9 +438,9 @@ export default function PlansPage() {
               })}
             </div>
 
-            <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] space-y-5">
+            <div className="bg-surface rounded-xl p-5 border border-line space-y-5">
               <div className="flex items-center justify-between">
-                <div className="text-sm font-extrabold text-ink">خلاصه پلن اختصاصی شما</div>
+                <div className="text-sm font-bold text-ink">خلاصه پلن اختصاصی شما</div>
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blush text-brand">
                   ماژولار
                 </span>
@@ -484,14 +485,14 @@ export default function PlansPage() {
 
               <div className="p-4 rounded-2xl bg-canvas border border-line space-y-1">
                 <div className="text-xs text-muted">جمع مبلغ اشتراک ماهانه</div>
-                <div className="text-xl font-black text-ink">
+                <div className="text-xl font-bold text-ink">
                   {formatPrice(customTotalToman)}
                 </div>
               </div>
 
               <Link
                 href={customCheckoutHref}
-                className="block w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 text-white text-xs font-bold text-center transition shadow-[0_10px_25px_-10px_rgba(139,50,79,0.55)]"
+                className="block w-full py-3.5 rounded-2xl bg-brand-fill hover:opacity-95 text-white text-xs font-bold text-center transition"
               >
                 ادامه و خرید پلن اختصاصی
               </Link>

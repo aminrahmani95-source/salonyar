@@ -17,7 +17,6 @@ import {
   Phone,
   Search,
   Settings,
-  Sparkles,
   Sun,
   Sunset,
   Users,
@@ -274,7 +273,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
     return (
       <div className="min-h-dvh flex items-center justify-center bg-canvas">
         <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-          <Sparkles className="w-4 h-4 text-[#C69C6D] animate-pulse" />
+          <span className="w-4 h-4 rounded-full border-2 border-line border-t-brand animate-spin" aria-hidden />
           <span>در حال بارگذاری صفحه سالن...</span>
         </div>
       </div>
@@ -302,12 +301,12 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
   if (notFound || !salon) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-canvas px-4">
-        <div className="bg-surface rounded-3xl p-8 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center max-w-sm space-y-3">
-          <div className="text-base font-extrabold text-ink">سالن یافت نشد</div>
+        <div className="bg-surface rounded-2xl p-8 border border-line text-center max-w-sm space-y-3">
+          <div className="text-base font-bold text-ink">سالن یافت نشد</div>
           <p className="text-xs text-muted">آدرس واردشده معتبر نیست.</p>
           <Link
             href="/"
-            className="inline-block px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white text-xs font-bold"
+            className="inline-block px-5 py-2.5 rounded-xl bg-brand-fill text-white text-xs font-bold"
           >
             بازگشت به صفحه اصلی
           </Link>
@@ -318,12 +317,15 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
   const accent = salon.branding.accentColor || "#8B324F";
   const accentVar = { "--salon-accent": accent } as React.CSSProperties;
+  // عکس بالای صفحه: اولین نمونه‌کار سالن؛ اگر نبود، رنگ سالن به‌صورت ملایم
+  const cover = salon.extensions.portfolio && portfolio.length > 0 ? portfolio[0].imageUrl : "";
+  const coverBg = { background: `color-mix(in oklab, ${accent} 16%, var(--surface))` } as React.CSSProperties;
 
   // GATED: If online_booking extension is OFF for this salon
   if (!salon.extensions.online_booking) {
     return (
       <div className="min-h-dvh bg-canvas silk-ambient flex items-center justify-center px-4">
-        <div className="bg-surface rounded-3xl p-8 border border-line shadow-[0_20px_50px_-20px_rgba(38,19,27,0.16)] max-w-md w-full text-center space-y-5">
+        <div className="bg-surface rounded-2xl p-8 border border-line max-w-md w-full text-center space-y-5">
           <div className="flex justify-center">
             <SalonLogo
               name={salon.name}
@@ -333,7 +335,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-ink">{salon.name}</h1>
+            <h1 className="text-lg font-bold text-ink">{salon.name}</h1>
             <p className="text-xs text-muted mt-1">{salon.tagline}</p>
           </div>
           <div className="p-4 rounded-2xl bg-canvas border border-line space-y-2">
@@ -349,7 +351,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             <a
               href={`tel:${salon.phone}`}
               style={{ backgroundColor: accent }}
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white text-xs font-bold shadow-sm hover:opacity-95 transition"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white text-xs font-bold hover:opacity-95 transition"
             >
               <Phone className="w-4 h-4" />
               <span>تماس با سالن ({salon.phone})</span>
@@ -368,97 +370,78 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
   return (
     <div className="min-h-dvh bg-canvas text-ink pb-28">
-      {/* Luxury Branded Header */}
-      <header className="bg-surface/90 backdrop-blur-md border-b border-line relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
-          style={{ backgroundColor: accent }}
-        />
-        <div className="max-w-3xl mx-auto px-4 py-5 space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3.5">
-              <SalonLogo
-                name={salon.name}
-                logoUrl={salon.branding.logoUrl}
-                accentColor={accent}
-                size="lg"
-              />
-              <div>
-                <h1 className="text-lg sm:text-xl font-black text-ink">{salon.name}</h1>
-                <p className="text-xs text-muted mt-0.5">{salon.tagline}</p>
-              </div>
+      {/* سربرگ: عکس سالن، لوگو، نام و اطلاعات تماس */}
+      <header className="bg-surface border-b border-line">
+        <div className="relative h-32 sm:h-44 overflow-hidden" style={coverBg}>
+          {cover && <img src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+          <div className="absolute top-3 inset-x-3 flex items-center justify-end gap-2">
+            <div className="rounded-xl bg-surface/90 backdrop-blur">
+              <ThemeToggle />
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
             <Link
               href={salonAdminHref(salon.slug)}
-              className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl border border-line bg-canvas hover:bg-blush/60 text-ink shrink-0 transition"
+              className="h-9 px-3 rounded-xl bg-surface/90 backdrop-blur border border-line text-xs font-bold text-ink-2 flex items-center gap-1.5"
             >
-              <Settings className="w-3.5 h-3.5 text-brand" />
-              <span className="hidden sm:inline">دفتر سالن</span>
+              <Settings className="w-3.5 h-3.5" aria-hidden />
+              <span>ورود سالن</span>
             </Link>
+          </div>
+        </div>
+        <div className="max-w-3xl mx-auto px-4">
+          <div className="-mt-8 sm:-mt-10 relative w-fit rounded-2xl ring-4 ring-surface">
+            <SalonLogo name={salon.name} logoUrl={salon.branding.logoUrl} accentColor={accent} size="lg" />
+          </div>
+          <div className="pt-3 pb-4 space-y-2">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-ink">{salon.name}</h1>
+              {salon.tagline && <p className="text-sm text-muted mt-0.5">{salon.tagline}</p>}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted">
+              {salon.address && (
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 salon-accent-icon" style={accentVar} aria-hidden />
+                  {salon.address}
+                </span>
+              )}
+              {salon.phone && (
+                <a href={`tel:${salon.phone}`} className="flex items-center gap-1.5 hover:text-ink transition">
+                  <Phone className="w-4 h-4 salon-accent-icon" style={accentVar} aria-hidden />
+                  <span dir="ltr">{salon.phone}</span>
+                </a>
+              )}
+              {salon.instagram && (
+                <a
+                  href={`https://instagram.com/${salon.instagram}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1.5 hover:text-ink transition"
+                >
+                  <AtSign className="w-4 h-4 salon-accent-icon" style={accentVar} aria-hidden />
+                  <span dir="ltr">{salon.instagram}</span>
+                </a>
+              )}
             </div>
           </div>
-
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted">
-            {salon.address && (
-              <span className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 salon-accent-icon" style={accentVar} />
-                {salon.address}
-              </span>
-            )}
-            {salon.phone && (
-              <a
-                href={`tel:${salon.phone}`}
-                className="flex items-center gap-1.5 hover:text-ink transition"
+          <div role="tablist" aria-label="حالت رزرو یا پیگیری نوبت" className="flex gap-6">
+            {(
+              [
+                { id: "book", label: "رزرو نوبت" },
+                { id: "track", label: "پیگیری نوبت من" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={mode === t.id}
+                onClick={() => setMode(t.id)}
+                className={`pb-3 text-sm border-b-2 -mb-px cursor-pointer transition ${
+                  mode === t.id ? "border-ink text-ink font-bold" : "border-transparent text-muted hover:text-ink"
+                }`}
               >
-                <Phone className="w-3.5 h-3.5 salon-accent-icon" style={accentVar} />
-                <span dir="ltr">{salon.phone}</span>
-              </a>
-            )}
-            {salon.instagram && (
-              <a
-                href={`https://instagram.com/${salon.instagram}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-ink transition"
-              >
-                <AtSign className="w-3.5 h-3.5 salon-accent-icon" style={accentVar} />
-                <span dir="ltr">{salon.instagram}</span>
-              </a>
-            )}
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="حالت رزرو یا پیگیری نوبت"
-            className="inline-flex bg-canvas border border-line p-1 rounded-2xl"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "book"}
-              onClick={() => setMode("book")}
-              style={mode === "book" ? { backgroundColor: accent } : undefined}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                mode === "book" ? "text-white shadow-xs" : "text-muted hover:text-ink"
-              }`}
-            >
-              رزرو نوبت
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "track"}
-              onClick={() => setMode("track")}
-              style={mode === "track" ? { backgroundColor: accent } : undefined}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                mode === "track" ? "text-white shadow-xs" : "text-muted hover:text-ink"
-              }`}
-            >
-              پیگیری نوبت من
-            </button>
+                {t.label}
+              </button>
+            ))}
           </div>
         </div>
       </header>
@@ -466,16 +449,13 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
       <main className="max-w-3xl mx-auto px-4 mt-5 space-y-5">
         {/* Portfolio Strip (only if portfolio extension is active) */}
         {mode === "book" && !confirmed && step === 1 && salon.extensions.portfolio && portfolio.length > 0 && (
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="text-xs font-extrabold text-ink">نمونه کارهای اخیر سالن</div>
-              <span className="text-[11px] text-muted">گالری اختصاصی</span>
-            </div>
+          <section className="space-y-2.5" aria-label="نمونه‌کارهای سالن">
+            <h2 className="text-sm font-bold text-ink">نمونه‌کارها</h2>
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
               {portfolio.map((item) => (
                 <div
                   key={item.id}
-                  className="w-44 shrink-0 bg-surface rounded-2xl overflow-hidden border border-line shadow-[0_8px_22px_-14px_rgba(38,19,27,0.16)]"
+                  className="w-36 shrink-0 bg-surface rounded-xl overflow-hidden border border-line"
                 >
                   <div className="aspect-[4/3] w-full bg-canvas">
                     <img
@@ -495,8 +475,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
         )}
 
         {mode === "track" ? (
-          <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
-            <h2 className="text-base font-extrabold text-ink">پیگیری و لغو نوبت</h2>
+          <div className="bg-surface rounded-xl p-5 border border-line space-y-4">
+            <h2 className="text-base font-bold text-ink">پیگیری و لغو نوبت</h2>
             <p className="text-sm text-muted leading-relaxed">
               کد رهگیری‌ای که بعد از رزرو گرفتید و شماره موبایلتان را وارد کنید.
             </p>
@@ -594,12 +574,12 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             )}
           </div>
         ) : confirmed ? (
-          <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center space-y-5">
+          <div className="bg-surface rounded-xl p-5 sm:p-8 border border-line text-center space-y-5">
             <div className="w-15 h-15 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-ink">نوبت شما ثبت شد</h2>
+              <h2 className="text-lg font-bold text-ink">نوبت شما ثبت شد</h2>
               <p className="text-xs text-muted mt-1">
                 کد پیگیری را برای مراجعات بعدی نزد خود نگه دارید.
               </p>
@@ -608,7 +588,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             <div className="bg-canvas rounded-2xl p-4 border border-line flex items-center justify-between">
               <div className="text-right">
                 <div className="text-[11px] text-muted">کد پیگیری</div>
-                <div className="text-base font-black text-ink" dir="ltr">
+                <div className="text-base font-bold text-ink" dir="ltr">
                   {confirmed.trackingCode}
                 </div>
               </div>
@@ -671,76 +651,64 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
           </div>
         ) : (
           <>
-            {/* Editorial Step Indicator */}
-            <nav
-              aria-label="مراحل رزرو نوبت"
-              className="bg-surface rounded-2xl p-3 border border-line shadow-[0_8px_24px_-14px_rgba(38,19,27,0.1)] flex items-center justify-between text-xs"
-            >
-              {[
-                { id: 1, label: "خدمت" },
-                { id: 2, label: "متخصص" },
-                { id: 3, label: "زمان" },
-                { id: 4, label: "ثبت" },
-              ].map((s) => (
+            {/* مراحل رزرو */}
+            <nav aria-label="مراحل رزرو نوبت" className="flex items-center gap-3">
+              {step > 1 && (
                 <button
-                  key={s.id}
                   type="button"
-                  aria-current={step === s.id ? "step" : undefined}
-                  disabled={s.id > step}
-                  onClick={() => s.id <= step && setStep(s.id)}
-                  className="flex items-center gap-1.5 font-bold cursor-pointer disabled:opacity-45 disabled:cursor-default"
+                  onClick={() => setStep((x) => x - 1)}
+                  aria-label="مرحله‌ی قبل"
+                  className="w-9 h-9 rounded-lg border border-line bg-surface flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer shrink-0"
                 >
-                  <span
-                    style={step === s.id ? { backgroundColor: accent } : undefined}
-                    className={`w-6 h-6 rounded-full text-[11px] flex items-center justify-center transition ${
-                      step > s.id
-                        ? "bg-emerald-600 text-white"
-                        : step === s.id
-                        ? "text-white shadow-xs"
-                        : "bg-canvas border border-line text-muted"
-                    }`}
-                  >
-                    {step > s.id ? <Check className="w-3 h-3" /> : toPersianDigits(s.id)}
-                  </span>
-                  <span className={step === s.id ? "text-ink" : "text-muted"}>
-                    {s.label}
-                  </span>
+                  <ChevronRight className="w-4 h-4" />
                 </button>
-              ))}
+              )}
+              <div className="flex-1 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-ink" aria-current="step">
+                    {["انتخاب خدمت", "انتخاب متخصص", "روز و ساعت", "اطلاعات شما"][step - 1]}
+                  </span>
+                  <span className="text-faint">
+                    مرحله‌ی {toPersianDigits(step)} از ۴
+                  </span>
+                </div>
+                <div className="h-1 rounded-full bg-line overflow-hidden">
+                  <div className="h-full rounded-full transition-all salon-accent-fill" style={{ ...accentVar, width: `${step * 25}%`, backgroundColor: accent }} />
+                </div>
+              </div>
             </nav>
 
             {/* STEP 1: Services */}
             {step === 1 && (
-              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h2 className="text-base font-extrabold text-ink">انتخاب خدمت</h2>
-                  <div className="relative sm:w-56">
+              <section className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
                     <label htmlFor={serviceSearchId} className="sr-only">
                       جستجوی خدمت
                     </label>
-                    <Search className="w-4 h-4 text-faint absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-faint absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden />
                     <input
                       id={serviceSearchId}
-                      type="text"
+                      type="search"
                       value={serviceSearch}
                       onChange={(e) => setServiceSearch(e.target.value)}
-                      placeholder="جستجوی خدمت..."
-                      className="w-full pr-9 pl-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:bg-surface focus:outline-none focus:border-brand"
+                      placeholder="جستجوی خدمت"
+                      className="w-full h-11 pr-9 pl-3 rounded-lg border border-line bg-surface text-sm text-ink focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
 
-                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <div className="flex gap-2 overflow-x-auto no-scrollbar">
                   {categories.map((cat) => (
                     <button
                       key={cat}
                       type="button"
+                      aria-pressed={selectedCategory === cat}
                       onClick={() => setSelectedCategory(cat)}
-                      style={selectedCategory === cat ? { backgroundColor: accent } : undefined}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                      className={`h-9 px-4 rounded-full text-sm whitespace-nowrap transition cursor-pointer border ${
                         selectedCategory === cat
-                          ? "text-white shadow-xs"
-                          : "bg-canvas border border-line text-muted hover:text-ink"
+                          ? "bg-ink text-canvas border-ink font-bold"
+                          : "bg-surface border-line text-muted hover:text-ink"
                       }`}
                     >
                       {cat}
@@ -748,60 +716,64 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {filteredServices.map((srv) => {
-                    const active = selectedService?.id === srv.id;
-                    return (
-                      <button
-                        key={srv.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedService(srv);
-                          setSelectedStaffId("any");
-                          setSelectedTime("");
-                        }}
-                        style={
-                          active
-                            ? { borderColor: accent, boxShadow: `0 0 0 1px ${accent}` }
-                            : undefined
-                        }
-                        className={`text-right p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between gap-3 ${
-                          active
-                            ? "bg-canvas"
-                            : "bg-surface border-line hover:border-[#C69C6D]"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="font-bold text-sm text-ink">{srv.name}</h3>
-                            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-blush text-brand shrink-0">
-                              {srv.category}
+                {filteredServices.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
+                    خدمتی با این نام پیدا نشد.
+                  </p>
+                ) : (
+                  <ul className="rounded-xl border border-line bg-surface divide-y divide-line overflow-hidden">
+                    {filteredServices.map((srv) => {
+                      const active = selectedService?.id === srv.id;
+                      return (
+                        <li key={srv.id}>
+                          <button
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              setSelectedService(srv);
+                              setSelectedStaffId("any");
+                              setSelectedTime("");
+                            }}
+                            className={`w-full text-right px-4 py-3.5 flex items-center gap-3 transition cursor-pointer ${
+                              active ? "bg-blush" : "hover:bg-mist/60"
+                            }`}
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-bold text-ink">{srv.name}</div>
+                              {srv.description && (
+                                <p className="text-xs text-muted mt-0.5 line-clamp-1">{srv.description}</p>
+                              )}
+                              <div className="text-xs text-muted mt-1 flex items-center gap-1.5">
+                                <Clock className="w-3.5 h-3.5" aria-hidden />
+                                {formatDuration(srv.durationMinutes)}
+                                <span aria-hidden>·</span>
+                                <span className="font-bold text-ink">{formatPrice(srv.price)}</span>
+                              </div>
+                            </div>
+                            <span
+                              className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                                active ? "border-transparent text-white salon-accent-fill" : "border-line"
+                              }`}
+                              style={active ? { ...accentVar, backgroundColor: accent } : undefined}
+                              aria-hidden
+                            >
+                              {active && <Check className="w-3.5 h-3.5" />}
                             </span>
-                          </div>
-                          {srv.description && (
-                            <p className="text-xs text-muted mt-1 line-clamp-2">{srv.description}</p>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between pt-2.5 border-t border-line/80 text-xs">
-                          <span className="flex items-center gap-1 text-muted">
-                            <Clock className="w-3.5 h-3.5" />
-                            {formatDuration(srv.durationMinutes)}
-                          </span>
-                          <span className="font-extrabold text-ink">{formatPrice(srv.price)}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </section>
             )}
 
             {/* STEP 2: Eligible Specialists ONLY */}
             {step === 2 && selectedService && (
-              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
+              <section className="bg-surface rounded-xl p-4 sm:p-5 border border-line space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-extrabold text-ink">
+                    <h2 className="text-base font-bold text-ink">
                       انتخاب متخصص برای «{selectedService.name}»
                     </h2>
                     <p className="text-xs text-muted mt-0.5">
@@ -838,12 +810,12 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                       className={`p-4 rounded-2xl border text-right transition cursor-pointer flex items-center gap-3 ${
                         selectedStaffId === "any"
                           ? "bg-canvas"
-                          : "border-line hover:border-[#C69C6D]"
+                          : "border-line hover:border-muted/40"
                       }`}
                     >
                       <div
                         style={{ backgroundColor: accent }}
-                        className="w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 shadow-xs"
+                        className="w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0"
                       >
                         <Users className="w-5 h-5" />
                       </div>
@@ -876,10 +848,10 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                           className={`p-4 rounded-2xl border text-right transition cursor-pointer flex items-center gap-3 ${
                             active
                               ? "bg-canvas"
-                              : "border-line hover:border-[#C69C6D]"
+                              : "border-line hover:border-muted/40"
                           }`}
                         >
-                          <div className="w-11 h-11 rounded-xl bg-blush border border-line text-brand font-extrabold flex items-center justify-center shrink-0">
+                          <div className="w-11 h-11 rounded-xl bg-blush border border-line text-brand font-bold flex items-center justify-center shrink-0">
                             {st.name.charAt(0)}
                           </div>
                           <div className="min-w-0">
@@ -900,10 +872,10 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 3: Date & Time */}
             {step === 3 && selectedService && (
-              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+              <section className="bg-surface rounded-xl p-4 sm:p-5 border border-line space-y-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-extrabold text-ink">انتخاب روز و ساعت</h2>
+                    <h2 className="text-base font-bold text-ink">انتخاب روز و ساعت</h2>
                     <p className="text-xs text-muted mt-0.5">
                       {toPersianDigits(availableCount)} زمان آزاد در این روز
                     </p>
@@ -932,14 +904,14 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         style={active ? { backgroundColor: accent, borderColor: accent } : undefined}
                         className={`px-3.5 py-2.5 rounded-2xl border text-center min-w-[76px] transition cursor-pointer shrink-0 ${
                           active
-                            ? "text-white shadow-xs"
-                            : "border-line hover:border-[#C69C6D] bg-canvas/60 text-ink"
+                            ? "text-white"
+                            : "border-line hover:border-muted/40 bg-canvas/60 text-ink"
                         }`}
                       >
                         <div className={`text-[10px] ${active ? "text-white/85" : "text-faint"}`}>
                           {d.weekday}
                         </div>
-                        <div className="text-sm font-extrabold mt-0.5">{d.dayNumber}</div>
+                        <div className="text-sm font-bold mt-0.5">{d.dayNumber}</div>
                         <div className={`text-[10px] ${active ? "text-white/85" : "text-muted"}`}>
                           {d.monthLabel}
                         </div>
@@ -959,7 +931,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                     return (
                       <div key={group.key} className="space-y-2">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
-                          <Icon className="w-3.5 h-3.5 text-[#C69C6D]" />
+                          <Icon className="w-3.5 h-3.5 text-gold-ink" />
                           <span>{group.label}</span>
                         </div>
                         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
@@ -978,9 +950,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                                 }
                                 className={`py-2.5 rounded-xl text-xs font-bold border transition ${
                                   !slot.available
-                                    ? "bg-canvas text-[#C8B7BE] border-line/70 line-through cursor-not-allowed"
+                                    ? "bg-canvas text-faint/50 border-line/70 line-through cursor-not-allowed"
                                     : active
-                                    ? "text-white cursor-pointer shadow-xs"
+                                    ? "text-white cursor-pointer"
                                     : "bg-surface text-ink border-line hover:border-brand cursor-pointer"
                                 }`}
                               >
@@ -1004,9 +976,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 4: Simple Name + Phone (No CRM bloat) */}
             {step === 4 && selectedService && selectedTime && (
-              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+              <section className="bg-surface rounded-xl p-4 sm:p-5 border border-line space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-extrabold text-ink">تایید نهایی نوبت</h2>
+                  <h2 className="text-base font-bold text-ink">تایید نهایی نوبت</h2>
                   <button
                     type="button"
                     onClick={() => setStep(3)}
@@ -1038,7 +1010,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                   </div>
                   <div>
                     <div className="text-muted">هزینه</div>
-                    <div className="font-extrabold text-brand mt-0.5">
+                    <div className="font-bold text-brand mt-0.5">
                       {formatPrice(selectedService.price)}
                     </div>
                   </div>
@@ -1110,7 +1082,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                     type="submit"
                     disabled={submitting}
                     style={{ backgroundColor: accent }}
-                    className="w-full py-3.5 rounded-2xl text-white text-sm font-bold cursor-pointer disabled:opacity-60 hover:opacity-95 transition shadow-sm"
+                    className="w-full py-3.5 rounded-2xl text-white text-sm font-bold cursor-pointer disabled:opacity-60 hover:opacity-95 transition"
                   >
                     {submitting ? "در حال ثبت..." : "ثبت قطعی نوبت"}
                   </button>
@@ -1123,10 +1095,10 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
       {/* Sticky Bottom Bar */}
       {mode === "book" && !confirmed && selectedService && step < 4 && (
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-line shadow-[0_-10px_30px_-15px_rgba(38,19,27,0.12)]">
+        <div className="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
           <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-extrabold text-ink truncate">
+              <div className="text-xs font-bold text-ink truncate">
                 {selectedService.name}
               </div>
               <div className="text-[11px] text-muted mt-0.5">
@@ -1139,7 +1111,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
               disabled={(step === 2 && eligibleStaff.length === 0) || (step === 3 && !selectedTime)}
               onClick={() => setStep((s) => s + 1)}
               style={{ backgroundColor: accent }}
-              className="px-5 py-2.5 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 hover:opacity-95 transition shadow-xs"
+              className="h-11 px-5 rounded-xl text-white text-sm font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 hover:opacity-95 transition"
             >
               <span>
                 {step === 1

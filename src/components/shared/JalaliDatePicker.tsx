@@ -86,7 +86,7 @@ export function JalaliDatePicker({ value, onChange, min, label, required }: Prop
         type="button"
         onClick={openPicker}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-line bg-surface text-sm text-ink hover:border-[#C69C6D] transition cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-line bg-surface text-sm text-ink hover:border-muted/40 transition cursor-pointer"
       >
         <span className={value ? "" : "text-faint"}>{value ? formatLong(value) : "انتخاب تاریخ"}</span>
         <CalendarDays className="w-4 h-4 text-brand shrink-0" aria-hidden />
@@ -106,7 +106,7 @@ export function JalaliDatePicker({ value, onChange, min, label, required }: Prop
       )}
 
       {open && (
-        <div className="mt-2 rounded-2xl border border-line bg-surface p-3 shadow-[var(--card-shadow)]">
+        <div className="mt-2 rounded-2xl border border-line bg-surface p-3">
           <div className="flex items-center justify-between mb-2">
             <button
               type="button"
@@ -116,7 +116,7 @@ export function JalaliDatePicker({ value, onChange, min, label, required }: Prop
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-            <div className="text-sm font-extrabold text-ink" aria-live="polite">
+            <div className="text-sm font-bold text-ink" aria-live="polite">
               {toPersianDigits(jalaliMonthTitle(viewY, viewM))}
             </div>
             <button

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LoginForm } from "@/components/shared/LoginForm";
 import { salonAdminHref } from "@/lib/paths";
 import type { Session } from "@/lib/types";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { BrandMark } from "@/components/shared/BrandMark";
 
 export default function SalonLoginPage() {
   const router = useRouter();
@@ -29,12 +30,12 @@ export default function SalonLoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md mx-auto bg-surface rounded-3xl p-7 sm:p-8 border border-line shadow-[0_20px_55px_-20px_rgba(38,19,27,0.16)] space-y-6 my-8">
+      <div className="w-full max-w-md mx-auto bg-surface rounded-2xl p-7 sm:p-8 border border-line space-y-6 my-8">
         <div className="text-center space-y-2.5">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2D111C] via-[#591E33] to-[#8B324F] text-[#F3E6D8] flex items-center justify-center mx-auto shadow-[0_10px_25px_-8px_rgba(139,50,79,0.5)]">
-            <Sparkles className="w-6 h-6" />
+          <div className="flex justify-center">
+            <BrandMark size={48} />
           </div>
-          <h1 className="text-lg font-black text-ink">ورود مدیر و پذیرش سالن</h1>
+          <h1 className="text-lg font-bold text-ink">ورود مدیر و پذیرش سالن</h1>
           <p className="text-xs text-muted leading-relaxed">
             شماره موبایل و رمز عبوری را که پشتیبانی به شما داده وارد کنید.
           </p>

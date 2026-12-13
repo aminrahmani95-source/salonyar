@@ -88,10 +88,10 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-6"
+      className="bg-surface rounded-xl p-5 border border-line space-y-6"
     >
       <div>
-        <h3 className="text-base font-extrabold text-ink">برندینگ، لوگو و تنظیمات سالن</h3>
+        <h3 className="text-base font-bold text-ink">برندینگ، لوگو و تنظیمات سالن</h3>
         <p className="text-xs text-muted mt-0.5">
           لوگو و رنگ اختصاصی سالن روی پنل مدیریت، صفحه رزرو و پوستر QR اعمال می‌شود.
         </p>
@@ -266,7 +266,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
         type="submit"
         disabled={saving}
         style={{ backgroundColor: accentColor }}
-        className="flex items-center gap-2 px-6 py-3 rounded-2xl text-white text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-60 hover:opacity-95 shadow-sm"
+        className="flex items-center gap-2 px-6 py-3 rounded-2xl text-white text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-60 hover:opacity-95"
       >
         {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
         <span>{saving ? "در حال ذخیره..." : saved ? "ذخیره شد" : "ذخیره برندینگ و تنظیمات"}</span>

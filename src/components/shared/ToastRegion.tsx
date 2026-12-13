@@ -41,23 +41,23 @@ export function ToastRegion({
     <section
       aria-label="اعلان‌های سیستم"
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"
+      className="fixed bottom-24 lg:bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"
     >
       {toasts.map((t) => (
         <div
           key={t.id}
           role={t.tone === "error" ? "alert" : "status"}
-          className={`pointer-events-auto flex items-start justify-between gap-2.5 px-4 py-3 rounded-2xl shadow-[0_14px_35px_-10px_rgba(38,19,27,0.45)] border text-sm font-semibold leading-relaxed ${
+          className={`pointer-events-auto flex items-start justify-between gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold leading-relaxed shadow-lg ${
             t.tone === "error"
               ? "bg-rose-700 text-white border-rose-800"
-              : "bg-[#2D111C] text-white border-[#4D2334]"
+              : "bg-[#1E1216] text-white border-[#3A2A30]"
           }`}
         >
           <div className="flex items-start gap-2 min-w-0">
             {t.tone === "error" ? (
               <AlertCircle className="w-4 h-4 mt-0.5 text-white shrink-0" />
             ) : t.tone === "info" ? (
-              <Info className="w-4 h-4 mt-0.5 text-[#C69C6D] shrink-0" />
+              <Info className="w-4 h-4 mt-0.5 text-[#E7C9A5] shrink-0" />
             ) : (
               <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-400 shrink-0" />
             )}

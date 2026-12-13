@@ -14,12 +14,12 @@ export function LockedExtensionCard({ extensionKey }: LockedExtensionCardProps) 
   const meta = EXTENSION_CATALOG.find((e) => e.key === extensionKey);
 
   return (
-    <div className="bg-surface rounded-3xl p-8 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] text-center max-w-lg mx-auto space-y-4">
+    <div className="bg-surface rounded-2xl p-8 border border-line text-center max-w-lg mx-auto space-y-4">
       <div className="w-13 h-13 rounded-2xl bg-blush border border-line text-brand flex items-center justify-center mx-auto">
         <Lock className="w-5 h-5" />
       </div>
       <div className="space-y-1.5">
-        <h3 className="text-base font-extrabold text-ink">
+        <h3 className="text-base font-bold text-ink">
           اکستنشن «{meta?.title || extensionKey}» غیرفعال است
         </h3>
         <p className="text-xs text-muted leading-relaxed">
@@ -35,7 +35,7 @@ export function LockedExtensionCard({ extensionKey }: LockedExtensionCardProps) 
       <div className="pt-2">
         <Link
           href="/plans/"
-          className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 text-white text-xs font-bold transition shadow-xs"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-brand-fill hover:opacity-95 text-white text-xs font-bold transition"
         >
           مشاهده پلن‌ها و ارتقا
         </Link>

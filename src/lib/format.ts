@@ -1,4 +1,5 @@
 import { AppointmentStatus } from "./types";
+import { JALALI_MONTHS, isoToJalali } from "./jalali";
 
 const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
@@ -135,3 +136,9 @@ export const STATUS_META: Record<
     dotClass: "bg-rose-500",
   },
 };
+
+/** تاریخ کوتاه شمسی، مثلاً «۲۳ آذر» */
+export function formatShortDate(isoDate: string): string {
+  const [, jm, jd] = isoToJalali(isoDate);
+  return `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]}`;
+}

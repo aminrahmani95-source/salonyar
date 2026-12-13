@@ -80,7 +80,7 @@ export function ConfirmDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-surface p-6 border border-line shadow-[0_24px_60px_-15px_rgba(38,19,27,0.28)] text-right text-ink"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-surface p-6 border border-line shadow-2xl text-right text-ink"
     >
       <div className="space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-blush border border-line text-brand flex items-center justify-center">
@@ -88,7 +88,7 @@ export function ConfirmDialog({
         </div>
 
         <div className="space-y-1.5">
-          <h1 id={titleId} className="text-base font-extrabold text-ink">
+          <h1 id={titleId} className="text-base font-bold text-ink">
             {title}
           </h1>
           <p className="text-xs text-muted leading-relaxed">{description}</p>
@@ -106,7 +106,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#6E223B] hover:opacity-95 text-white text-xs font-bold transition cursor-pointer shadow-xs"
+            className="px-4 py-2.5 rounded-xl bg-brand-fill hover:opacity-95 text-white text-xs font-bold transition cursor-pointer shadow-xs"
           >
             {confirmLabel}
           </button>

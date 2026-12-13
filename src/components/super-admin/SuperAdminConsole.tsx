@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Building2,
   Download,
+  Home,
   KeyRound,
   Power,
   UserCheck,
@@ -13,15 +13,11 @@ import {
   CheckCircle2,
   CreditCard,
   ExternalLink,
-  Layers,
   LogOut,
   Plus,
   Search,
-  Server,
   Settings,
   Trash2,
-  TrendingUp,
-  X,
   XCircle,
 } from "lucide-react";
 import {
@@ -46,6 +42,8 @@ import { SalonLogo } from "@/components/shared/SalonLogo";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ToastRegion, useToasts } from "@/components/shared/ToastRegion";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { AppShell, type ShellNavItem } from "@/components/shared/AppShell";
+import { Sheet } from "@/components/shared/Sheet";
 
 export function SuperAdminConsole() {
   const backend = useMemo(() => getBackend(), []);
@@ -331,157 +329,94 @@ export function SuperAdminConsole() {
     window.location.reload();
   }
 
-  return (
-    <div className="min-h-dvh bg-canvas pb-16">
-      {/* Header */}
-      <header className="bg-gradient-to-l from-[#2D111C] via-[#531B31] to-[#8B324F] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-surface text-ink flex items-center justify-center font-black">
-              م
-            </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-extrabold">سیستم مادر پلتفرم</h1>
-              <p className="hidden sm:block text-[11px] text-faint">
-                مدیریت سالن‌ها، سهمیه‌بندی سرور و فعال‌سازی اکستنشن‌ها
-              </p>
-            </div>
-          </div>
+  const navItems: ShellNavItem[] = [
+    { id: "salons", label: "سالن‌ها", icon: Building2 },
+    { id: "orders", label: "سفارش‌های خرید", short: "سفارش‌ها", icon: CreditCard, badge: pendingOrdersCount },
+    { id: "finance", label: "تنظیمات مالی", short: "مالی", icon: Settings },
+  ];
+  const iconBtn = "w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer transition";
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle tone="onDark" />
-            <Link
-              href="/"
-              aria-label="صفحه اصلی"
-              className="flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 rounded-xl transition"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">صفحه اصلی</span>
-            </Link>
-            <button
-              type="button"
-              onClick={downloadBackup}
-              className="flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 rounded-xl transition cursor-pointer"
-              title="دانلود پشتیبان کامل همه‌ی سالن‌ها"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">پشتیبان</span>
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              aria-label="خروج"
-              className="p-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-faint hover:text-white transition cursor-pointer"
-              title="خروج"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+  return (
+    <>
+    <AppShell
+      brand={
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 rounded-lg bg-ink text-canvas flex items-center justify-center font-bold">س</span>
+          <div className="hidden lg:block">
+            <div className="text-sm font-bold text-ink">سالن‌یار</div>
+            <div className="text-[11px] text-faint">مدیریت کل</div>
           </div>
         </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-4 mt-6 space-y-6">
+      }
+      nav={navItems}
+      bottomIds={["salons", "orders", "finance"]}
+      active={tab}
+      onSelect={(id) => setTab(id as "salons" | "orders" | "finance")}
+      primaryAction={{
+        label: "سالن جدید",
+        onClick: () => {
+          setTab("salons");
+          setShowCreate(true);
+        },
+      }}
+      headerActions={
+        <>
+          <ThemeToggle />
+          <Link href="/" className={iconBtn} title="صفحه‌ی اصلی" aria-label="صفحه‌ی اصلی">
+            <Home className="w-[18px] h-[18px]" />
+          </Link>
+          <button type="button" onClick={logout} className={iconBtn} title="خروج" aria-label="خروج">
+            <LogOut className="w-[18px] h-[18px]" />
+          </button>
+        </>
+      }
+      footer={
+        <button
+          type="button"
+          onClick={downloadBackup}
+          className="w-full h-9 rounded-lg border border-line text-xs font-bold text-ink-2 hover:bg-mist flex items-center justify-center gap-1.5 cursor-pointer"
+          title="دانلود پشتیبان کامل همه‌ی سالن‌ها"
+        >
+          <Download className="w-4 h-4" aria-hidden />
+          پشتیبان همه‌ی سالن‌ها
+        </button>
+      }
+    >
+      <div className="space-y-5">
         <SchemaBanner backend={backend} />
         {loadError && (
-          <div role="alert" className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex flex-wrap items-center justify-between gap-3">
+          <div role="alert" className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex flex-wrap items-center justify-between gap-3">
             <span>{loadError}</span>
-            <button type="button" onClick={() => void loadSalons()} className="px-4 py-2 rounded-xl bg-rose-700 text-white text-sm font-bold cursor-pointer">
+            <button type="button" onClick={() => void loadSalons()} className="px-4 py-2 rounded-lg bg-rose-700 text-white text-sm font-bold cursor-pointer">
               تلاش دوباره
             </button>
           </div>
         )}
-        {/* KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
-            <div className="flex items-center justify-between text-xs text-muted">
-              <span>تعداد سالن‌ها</span>
-              <Building2 className="w-4 h-4 text-ink" />
-            </div>
-            <div className="text-2xl font-extrabold text-ink mt-1.5">
-              {toPersianDigits(totals.totalSalons)}
-            </div>
+        {tab === "salons" && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl border border-line bg-line overflow-hidden">
+            {[
+              { label: "سالن‌ها", value: toPersianDigits(totals.totalSalons) },
+              { label: "فعال", value: toPersianDigits(totals.activeSalons) },
+              { label: "نوبت‌های این ماه", value: toPersianDigits(totals.totalMonthlyBookings) },
+              { label: "درآمد ماهانه", value: formatPrice(totals.totalMrr), sub: `$${totals.totalMrrUsd}` },
+            ].map((k) => (
+              <div key={k.label} className="p-4 bg-surface">
+                <div className="text-xs text-muted">{k.label}</div>
+                <div className="text-lg font-bold text-ink mt-1 truncate">{k.value}</div>
+                {k.sub && <div className="text-[11px] text-faint" dir="ltr">{k.sub} / month</div>}
+              </div>
+            ))}
           </div>
-
-          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
-            <div className="flex items-center justify-between text-xs text-muted">
-              <span>سالن‌های فعال</span>
-              <Layers className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-2xl font-extrabold text-ink mt-1.5">
-              {toPersianDigits(totals.activeSalons)}
-            </div>
-          </div>
-
-          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
-            <div className="flex items-center justify-between text-xs text-muted">
-              <span>کل نوبت‌های این ماه سرور</span>
-              <Server className="w-4 h-4 text-ink" />
-            </div>
-            <div className="text-2xl font-extrabold text-ink mt-1.5">
-              {toPersianDigits(totals.totalMonthlyBookings)}
-            </div>
-          </div>
-
-          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
-            <div className="flex items-center justify-between text-xs text-muted">
-              <span>درآمد اشتراک ماهانه (MRR)</span>
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1.5 truncate">
-              {formatPrice(totals.totalMrr)}
-            </div>
-            <div className="text-[11px] font-bold text-faint" dir="ltr">
-              ${totals.totalMrrUsd} / month
-            </div>
-          </div>
-        </div>
-
-        {/* Super Admin Tabs */}
-        <div role="tablist" aria-label="بخش‌های سیستم مادر" className="flex flex-wrap gap-2">
-          {[
-            { id: "salons", label: "سالن‌های فعال", icon: Building2 },
-            { id: "orders", label: "سفارش‌های خرید", icon: CreditCard, badge: pendingOrdersCount },
-            { id: "finance", label: "تنظیمات مالی و نرخ دلار", icon: Settings },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id as "salons" | "orders" | "finance")}
-                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold border transition cursor-pointer ${
-                  active
-                    ? "bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white border-brand shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)]"
-                    : "bg-surface text-muted border-line hover:border-[#C69C6D]"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
-                {"badge" in item && item.badge ? (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                      active ? "bg-amber-400 text-ink" : "bg-amber-100 text-amber-900"
-                    }`}
-                  >
-                    {toPersianDigits(item.badge)}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+        )}
 
         {/* TAB: FINANCE & USD RATE */}
         {tab === "finance" && (
           <form
             onSubmit={handleSaveUsdRate}
-            className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-line space-y-5"
+            className="bg-surface rounded-xl p-5 border border-line space-y-5"
           >
             <div>
-              <h2 className="text-base font-extrabold text-ink">
+              <h2 className="text-base font-bold text-ink">
                 نرخ روز دلار و اطلاعات کارت واریز وجه
               </h2>
               <p className="text-xs text-muted mt-0.5">
@@ -539,7 +474,7 @@ export function SuperAdminConsole() {
             <button
               type="submit"
               disabled={savingRate}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+              className="px-6 py-2.5 rounded-xl bg-brand-fill hover:opacity-95 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
             >
               {savingRate ? "در حال ذخیره..." : "ذخیره تنظیمات مالی و اعمال نرخ دلار"}
             </button>
@@ -547,10 +482,10 @@ export function SuperAdminConsole() {
         )}
 
         {tab === "finance" && (
-          <section className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-line space-y-4">
+          <section className="bg-surface rounded-xl p-5 border border-line space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-ink">گزارش خطاهای برنامه</h2>
+                <h2 className="text-base font-bold text-ink">گزارش خطاهای برنامه</h2>
                 <p className="text-sm text-muted mt-0.5">
                   خطاهایی که روی گوشی یا مرورگر کاربران رخ داده، خودکار اینجا ثبت می‌شود.
                 </p>
@@ -591,18 +526,18 @@ export function SuperAdminConsole() {
         {tab === "orders" && (
           <div className="space-y-3">
             {orders.length === 0 ? (
-              <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-xs text-faint border border-line">
+              <div className="bg-surface rounded-2xl p-10 text-center text-xs text-faint border border-line">
                 هنوز هیچ سفارش خریدی از صفحه اصلی ثبت نشده است.
               </div>
             ) : (
               orders.map((ord) => (
                 <div
                   key={ord.id}
-                  className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-5 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-surface rounded-2xl p-5 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-extrabold text-sm text-ink">{ord.salonName}</span>
+                      <span className="font-bold text-sm text-ink">{ord.salonName}</span>
                       <span dir="ltr" className="text-[11px] font-mono bg-blush px-2 py-0.5 rounded-md">
                         /s/{ord.salonSlug}
                       </span>
@@ -704,7 +639,7 @@ export function SuperAdminConsole() {
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     planFilter === f.id
                       ? "bg-[#2D111C] text-[#F3E6D8]"
-                      : "bg-surface text-muted border border-line hover:border-[#C69C6D]"
+                      : "bg-surface text-muted border border-line hover:border-muted/40"
                   }`}
                 >
                   {f.label}
@@ -715,22 +650,21 @@ export function SuperAdminConsole() {
 
           <button
             type="button"
-            onClick={() => setShowCreate((v) => !v)}
-            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-white text-xs font-bold transition cursor-pointer shrink-0"
+            onClick={() => setShowCreate(true)}
+            className="hidden lg:flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-brand-fill hover:opacity-95 text-white text-sm font-bold transition cursor-pointer shrink-0"
           >
-            {showCreate ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>{showCreate ? "بستن فرم" : "افزودن سالن جدید"}</span>
+            <Plus className="w-4 h-4" aria-hidden />
+            <span>سالن جدید</span>
           </button>
         </div>
 
         {/* Create Salon Form */}
-        {showCreate && (
+        <Sheet open={showCreate} onClose={() => setShowCreate(false)} title="سالن جدید" subtitle="سالن و حساب مدیرش با هم ساخته می‌شوند" size="lg">
           <form
             onSubmit={handleCreateSalon}
-            className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-line shadow-xs space-y-5"
+            className="space-y-5"
           >
-            <h3 className="text-sm font-extrabold text-ink">ثبت سالن زیبایی جدید</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label htmlFor="sa-734" className="block text-xs font-semibold text-muted mb-1">نام سالن *</label>
                 <input id="sa-734"
@@ -847,18 +781,18 @@ export function SuperAdminConsole() {
             <button
               type="submit"
               disabled={creating}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+              className="w-full h-11 rounded-xl bg-brand-fill hover:opacity-95 text-white text-sm font-bold cursor-pointer disabled:opacity-60"
             >
               {creating ? "در حال ساخت..." : "ساخت سالن و حساب مدیر"}
             </button>
           </form>
-        )}
+        </Sheet>
 
         {/* Salons List */}
         {loading ? (
           <div className="text-center py-12 text-xs text-faint">در حال بارگذاری...</div>
         ) : filteredSalons.length === 0 ? (
-          <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-xs text-faint border border-line">
+          <div className="bg-surface rounded-2xl p-10 text-center text-xs text-faint border border-line">
             سالنی با این فیلتر یافت نشد.
           </div>
         ) : (
@@ -875,7 +809,7 @@ export function SuperAdminConsole() {
               return (
                 <div
                   key={salon.id}
-                  className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 sm:p-6 border border-line space-y-5"
+                  className="bg-surface rounded-xl p-4 sm:p-5 border border-line space-y-5"
                 >
                   {/* Salon Header Row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -888,7 +822,7 @@ export function SuperAdminConsole() {
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-extrabold text-base text-ink">{salon.name}</h3>
+                          <h3 className="font-bold text-base text-ink">{salon.name}</h3>
                           <span
                             dir="ltr"
                             className="text-[11px] font-mono bg-blush text-muted px-2 py-0.5 rounded-md"
@@ -913,7 +847,7 @@ export function SuperAdminConsole() {
                       </div>
                       <Link
                         href={salonAdminHref(salon.slug)}
-                        className="flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-white text-xs font-bold transition"
+                        className="flex items-center gap-1 px-3 py-2 rounded-xl bg-brand-fill hover:opacity-95 text-white text-xs font-bold transition"
                       >
                         <span>دفتر نوبت</span>
                         <ExternalLink className="w-3 h-3" />
@@ -995,7 +929,7 @@ export function SuperAdminConsole() {
                             className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                               salon.planId === p.id
                                 ? "bg-brand-fill text-white border-brand"
-                                : "bg-surface text-muted border-line hover:border-[#C69C6D]"
+                                : "bg-surface text-muted border-line hover:border-muted/40"
                             }`}
                           >
                             {p.id === "starter" ? "شروع" : p.id === "growth" ? "رشد" : "حرفه‌ای"}
@@ -1098,15 +1032,15 @@ export function SuperAdminConsole() {
                             aria-pressed={enabled}
                             className={`p-3 rounded-2xl border text-right transition cursor-pointer flex items-center justify-between gap-3 ${
                               enabled
-                                ? "border-zinc-900 bg-[#2D111C] text-[#F3E6D8]"
-                                : "border-line bg-surface text-ink-2 hover:border-[#C69C6D]"
+                                ? "border-brand bg-blush text-ink"
+                                : "border-line bg-surface text-ink-2 hover:border-muted/40"
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-bold truncate">{ext.title}</div>
                               <div
                                 className={`text-[10px] mt-0.5 ${
-                                  enabled ? "text-[#E6D5DA]" : "text-faint"
+                                  enabled ? "text-muted" : "text-faint"
                                 }`}
                               >
                                 +${ext.monthlyPriceUsd} ({formatPrice(ext.monthlyPriceUsd * usdRate)}) / ماه
@@ -1117,7 +1051,7 @@ export function SuperAdminConsole() {
                                 enabled ? "bg-emerald-500 justify-start" : "bg-line justify-end"
                               }`}
                             >
-                              <span className="w-4 h-4 rounded-full bg-surface shadow-xs" />
+                              <span className="w-4 h-4 rounded-full bg-surface" />
                             </span>
                           </button>
                         );
@@ -1131,7 +1065,8 @@ export function SuperAdminConsole() {
         )}
           </>
         )}
-      </main>
+      </div>
+    </AppShell>
 
       <ConfirmDialog
         open={Boolean(confirmDeleteSalon)}
@@ -1157,6 +1092,6 @@ export function SuperAdminConsole() {
         onCancel={() => setResettingOwner(null)}
       />
       <ToastRegion toasts={toasts} onDismiss={dismissToast} />
-    </div>
+    </>
   );
 }

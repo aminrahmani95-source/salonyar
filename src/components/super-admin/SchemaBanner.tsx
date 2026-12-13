@@ -35,7 +35,7 @@ export function SchemaBanner({ backend }: { backend: Backend }) {
 
   return (
     <div role="alert" className="rounded-2xl border-2 border-rose-300 bg-rose-50 p-4 text-rose-900 space-y-2">
-      <div className="flex items-center gap-2 font-extrabold">
+      <div className="flex items-center gap-2 font-bold">
         <DatabaseZap className="w-5 h-5" />
         <span>سرور به‌روز نیست — این فایل‌ها را در Supabase اجرا کنید</span>
       </div>

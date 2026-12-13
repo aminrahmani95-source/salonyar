@@ -70,12 +70,12 @@ export function PasswordDialog({ open, title, description, confirmLabel, onConfi
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onCancel}
-      className="m-auto w-[min(92vw,26rem)] rounded-3xl p-0 border border-line shadow-2xl bg-surface text-ink"
+      className="m-auto w-[min(92vw,26rem)] rounded-2xl p-0 border border-line shadow-2xl bg-surface text-ink"
     >
       <form onSubmit={submit} className="p-6 space-y-4">
         <div className="flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-brand" />
-          <h2 id={titleId} className="text-base font-extrabold">
+          <h2 id={titleId} className="text-base font-bold">
             {title}
           </h2>
         </div>
@@ -123,7 +123,7 @@ export function PasswordDialog({ open, title, description, confirmLabel, onConfi
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white text-sm font-bold cursor-pointer disabled:opacity-60"
+            className="px-5 py-2.5 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60"
           >
             {saving ? "در حال ثبت..." : confirmLabel}
           </button>

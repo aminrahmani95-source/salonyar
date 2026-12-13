@@ -4,6 +4,7 @@ import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import { ClientBootstrap } from "@/components/shared/ClientBootstrap";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { SELF_HEAL_SCRIPT } from "@/lib/selfHeal";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -34,6 +35,8 @@ export default function RootLayout({
       <head>
         {/* تم روشن/تیره را قبل از نمایش صفحه اعمال می‌کند (بدون چشمک سفید) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* اگر بعد از آپلود فایل ظاهر یا آیکونی خالی رسید، خودش درستش می‌کند */}
+        <script dangerouslySetInnerHTML={{ __html: SELF_HEAL_SCRIPT }} />
       </head>
       <body className="font-sans bg-canvas text-ink antialiased selection:bg-brand-fill selection:text-white">
         <ClientBootstrap />

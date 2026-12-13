@@ -1,4 +1,7 @@
-import { BASE_PATH } from "@/lib/backend/config";
+import { APP_VERSION, BASE_PATH } from "@/lib/backend/config";
+
+/** هر آپلود آدرس تازه‌ای برای آیکون‌ها می‌سازد تا مرورگر نسخه‌ی قدیمی یا خالی را نشان ندهد */
+const ICON_VERSION = encodeURIComponent(APP_VERSION);
 
 /** نام آیکون‌های رنگی (Fluent Emoji مایکروسافت، مجوز MIT) — فایل‌ها در public/icons/fluent */
 export type Icon3DName =
@@ -51,7 +54,7 @@ export function Icon3D({ name, size = 24, className = "" }: { name: Icon3DName; 
   return (
     // eslint-disable-next-line @next/next/no-img-element -- static export, plain SVG files
     <img
-      src={`${BASE_PATH}/icons/fluent/${name}.svg`}
+      src={`${BASE_PATH}/icons/fluent/${name}.svg?v=${ICON_VERSION}`}
       width={size}
       height={size}
       alt=""

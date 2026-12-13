@@ -1,0 +1,5 @@
+:HL["/salonyar/_next/static/chunks/1flp_fhz2hr7i.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"plans","h":96,"c":"$Q2"}]]
+0:{"b":"SjQIC03URXe3lZwik_w5R","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

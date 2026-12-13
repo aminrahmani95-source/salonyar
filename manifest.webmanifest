@@ -1,0 +1,17 @@
+{
+  "name": "سالن‌یار — مدیریت و نوبت‌دهی سالن",
+  "short_name": "سالن‌یار",
+  "description": "دفتر نوبت دیجیتال و رزرو آنلاین سالن‌های زیبایی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FCF8F7",
+  "theme_color": "#2D111C",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,16 +1,16 @@
 1:"$Sreact.fragment"
-3:"/salonyar/_next/static/chunks/2f9j054n1rqmf.js"
-4:"/salonyar/_next/static/chunks/0p_nvmmdh-x3c.js"
+3:"/salonyar/_next/static/chunks/3dlb114txpk-e.js"
+4:"/salonyar/_next/static/chunks/0btq33b83jonm.js"
 5:I[40476,["$3","$4"],"ClientBootstrap"]
 6:I[39756,["$3","$4"],"default"]
-7:"/salonyar/_next/static/chunks/1pe5v1b_q_n5w.js"
+7:"/salonyar/_next/static/chunks/29c-yw9tc-jka.js"
 8:I[58298,["$3","$4","$7"],"default"]
 9:I[37457,["$3","$4"],"default"]
-a:"/salonyar/_next/static/chunks/0mw8tmwl4y8w6.js"
+a:"/salonyar/_next/static/chunks/34rs93vwqw88h.js"
 b:I[29306,["$3","$4","$a"],"default"]
 14:I[47257,["$3","$4"],"ClientPageRoot"]
-15:"/salonyar/_next/static/chunks/3itobo48ehdda.js"
-16:"/salonyar/_next/static/chunks/3bswvk1d7vapp.js"
+15:"/salonyar/_next/static/chunks/1802zjesc9rh1.js"
+16:"/salonyar/_next/static/chunks/0qp84c5z5e3t8.js"
 17:I[51172,["$3","$4","$15","$16"],"default"]
 1a:I[97367,["$3","$4"],"OutletBoundary"]
 1b:"$Sreact.suspense"
@@ -19,7 +19,7 @@ b:I[29306,["$3","$4","$a"],"default"]
 20:"MetadataBoundary"
 21:I[97367,["$3","$4"],"$20"]
 22:I[27201,["$3","$4"],"IconMark"]
-:HL["/salonyar/_next/static/chunks/1hzn6qf7bc_iu.css","style"]
+:HL["/salonyar/_next/static/chunks/11r_9otttm2gd.css","style"]
 2:T5da,(function(){try{
 window.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;var s=t.getAttribute("src")||"";if(s.indexOf("/icons/")<0||t.getAttribute("data-retried"))return;t.setAttribute("data-retried","1");t.src=s+(s.indexOf("?")<0?"?":"&")+"r="+Date.now();},true);
 function heal(){try{var k="salonyar-heal",last=0;try{last=+sessionStorage.getItem(k)||0}catch(x){}if(Date.now()-last<120000)return;try{sessionStorage.setItem(k,String(Date.now()))}catch(x){}
@@ -31,10 +31,10 @@ window.addEventListener("load",function(){try{var v=getComputedStyle(document.do
 }catch(e){}})();d:X
 10:X
 10:C
-13:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L14",null,{"Component":"$17","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@18","$@19"]}}],[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/3itobo48ehdda.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/3bswvk1d7vapp.js","async":true}]],["$","$L1a",null,{"children":["$","$1b",null,{"name":"Next.MetadataOutlet","children":"$@1c"}]}]]}],"p":"$@1d","v":null,"s":"$d"}}]]
+13:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L14",null,{"Component":"$17","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@18","$@19"]}}],[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/1802zjesc9rh1.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/0qp84c5z5e3t8.js","async":true}]],["$","$L1a",null,{"children":["$","$1b",null,{"name":"Next.MetadataOutlet","children":"$@1c"}]}]]}],"p":"$@1d","v":null,"s":"$d"}}]]
 11:[["children",{"s":"admin","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@12","v":"$10","s":"$d"},"c":"$Q13"}]]
 e:[["children",{"s":"s","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@f","v":"$10","s":"$d"},"c":"$Q11"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/salonyar/_next/static/chunks/1hzn6qf7bc_iu.css","precedence":"next"}],["$","script","script-0",{"src":"/salonyar/_next/static/chunks/2f9j054n1rqmf.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/0p_nvmmdh-x3c.js","async":true}]],["$","html",null,{"lang":"fa","dir":"rtl","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var k=\"salonyar-theme\";var t=null;try{t=localStorage.getItem(k)}catch(e){}var d=t===\"dark\"||(t!==\"light\"&&window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches);if(d)document.documentElement.classList.add(\"dark\");}catch(e){}})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]]}],["$","body",null,{"className":"font-sans bg-canvas text-ink antialiased selection:bg-brand-fill selection:text-white","children":[["$","$L5",null,{}],["$","$L6",null,{"parallelRouterKey":"children","error":"$8","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/1pe5v1b_q_n5w.js","async":true}]],"template":["$","$L9",null,{}],"notFound":[["$","$Lb",null,{}],[]]}]]}]]}]]}],"p":"$@c","v":null,"s":"$d"},"c":"$Qe"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1f",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#26131B"}]]}],["$","$L21",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"سالن‌یار | پلتفرم ماژولار مدیریت و نوبت‌دهی آرایشگاه‌ها"}],["$","meta","1",{"name":"description","content":"سیستم مادر مدیریت سالن‌های زیبایی با اکستنشن‌های اختصاصی و سهمیه‌بندی سرور"}],["$","link","2",{"rel":"manifest","href":"/salonyar/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"سالن‌یار"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/salonyar/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/salonyar/apple-touch-icon.png"}],["$","$L22","8",{}]]}]}],null]}],null]}],"p":"$@23","v":null,"s":"$d"}},"u":"$@24","b":"qnZOUNDtFPK5XB-sqMNAN"}
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/salonyar/_next/static/chunks/11r_9otttm2gd.css","precedence":"next"}],["$","script","script-0",{"src":"/salonyar/_next/static/chunks/3dlb114txpk-e.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/0btq33b83jonm.js","async":true}]],["$","html",null,{"lang":"fa","dir":"rtl","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var k=\"salonyar-theme\";var t=null;try{t=localStorage.getItem(k)}catch(e){}var d=t===\"dark\"||(t!==\"light\"&&window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches);if(d)document.documentElement.classList.add(\"dark\");}catch(e){}})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]]}],["$","body",null,{"className":"font-sans bg-canvas text-ink antialiased selection:bg-brand-fill selection:text-white","children":[["$","$L5",null,{}],["$","$L6",null,{"parallelRouterKey":"children","error":"$8","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/29c-yw9tc-jka.js","async":true}]],"template":["$","$L9",null,{}],"notFound":[["$","$Lb",null,{}],[]]}]]}]]}]]}],"p":"$@c","v":null,"s":"$d"},"c":"$Qe"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1f",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#26131B"}]]}],["$","$L21",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"سالن‌یار | پلتفرم ماژولار مدیریت و نوبت‌دهی آرایشگاه‌ها"}],["$","meta","1",{"name":"description","content":"سیستم مادر مدیریت سالن‌های زیبایی با اکستنشن‌های اختصاصی و سهمیه‌بندی سرور"}],["$","link","2",{"rel":"manifest","href":"/salonyar/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"سالن‌یار"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/salonyar/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/salonyar/apple-touch-icon.png"}],["$","$L22","8",{}]]}]}],null]}],null]}],"p":"$@23","v":null,"s":"$d"}},"u":"$@24","b":"97zvw8MZHptxjLapd7nG_"}
 18:{}
 19:"$13:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 1c:null

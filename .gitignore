@@ -1,0 +1,71 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Salonyar additions ---
+# build output
+/dist
+
+# local file database used by the old server mode (contains PINs) — never commit
+/data/
+
+# backups and archives
+*-backup-*
+*.zip
+*.bak
+
+# analysis tool output
+/graphify-out/
+/src/graphify-out/
+
+# editor / OS
+Thumbs.db
+.vscode/
+
+# Supabase CLI temp
+/supabase/.temp/
+
+# old files moved aside by FIRST_SETUP.bat / DEPLOY.bat (safe to delete by hand)
+/_to_delete/
+
+# screenshots/files the Claude app saves here
+/Claude outputs/

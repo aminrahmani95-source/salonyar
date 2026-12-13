@@ -1,0 +1,2 @@
+# Keep every file's line endings exactly as they are (no automatic LF/CRLF conversion)
+* -text

@@ -1,38 +1,46 @@
 1:"$Sreact.fragment"
-2:"/salonyar/_next/static/chunks/3h7tpgimq560_.js"
-3:"/salonyar/_next/static/chunks/0p_nvmmdh-x3c.js"
-4:I[40476,["$2","$3"],"ClientBootstrap"]
-5:I[39756,["$2","$3"],"default"]
-6:"/salonyar/_next/static/chunks/1pe5v1b_q_n5w.js"
-7:I[58298,["$2","$3","$6"],"default"]
-8:I[37457,["$2","$3"],"default"]
-9:"/salonyar/_next/static/chunks/0mw8tmwl4y8w6.js"
-a:I[29306,["$2","$3","$9"],"default"]
-11:I[47257,["$2","$3"],"ClientPageRoot"]
-12:"/salonyar/_next/static/chunks/1fv-ckeiso-0j.js"
-13:"/salonyar/_next/static/chunks/3bswvk1d7vapp.js"
-14:I[35130,["$2","$3","$12","$13"],"default"]
-17:I[97367,["$2","$3"],"OutletBoundary"]
-18:"$Sreact.suspense"
-1b:"ViewportBoundary"
-1c:I[97367,["$2","$3"],"$1b"]
-1d:"MetadataBoundary"
-1e:I[97367,["$2","$3"],"$1d"]
-1f:I[27201,["$2","$3"],"IconMark"]
+3:"/salonyar/_next/static/chunks/2f9j054n1rqmf.js"
+4:"/salonyar/_next/static/chunks/0p_nvmmdh-x3c.js"
+5:I[40476,["$3","$4"],"ClientBootstrap"]
+6:I[39756,["$3","$4"],"default"]
+7:"/salonyar/_next/static/chunks/1pe5v1b_q_n5w.js"
+8:I[58298,["$3","$4","$7"],"default"]
+9:I[37457,["$3","$4"],"default"]
+a:"/salonyar/_next/static/chunks/0mw8tmwl4y8w6.js"
+b:I[29306,["$3","$4","$a"],"default"]
+12:I[47257,["$3","$4"],"ClientPageRoot"]
+13:"/salonyar/_next/static/chunks/1fv-ckeiso-0j.js"
+14:"/salonyar/_next/static/chunks/3bswvk1d7vapp.js"
+15:I[35130,["$3","$4","$13","$14"],"default"]
+18:I[97367,["$3","$4"],"OutletBoundary"]
+19:"$Sreact.suspense"
+1c:"ViewportBoundary"
+1d:I[97367,["$3","$4"],"$1c"]
+1e:"MetadataBoundary"
+1f:I[97367,["$3","$4"],"$1e"]
+20:I[27201,["$3","$4"],"IconMark"]
 :HL["/salonyar/_next/static/chunks/1hzn6qf7bc_iu.css","style"]
-c:X
-f:X
-f:C
-10:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L11",null,{"Component":"$14","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@15","$@16"]}}],[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/1fv-ckeiso-0j.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/3bswvk1d7vapp.js","async":true}]],["$","$L17",null,{"children":["$","$18",null,{"name":"Next.MetadataOutlet","children":"$@19"}]}]]}],"p":"$@1a","v":null,"s":"$c"}}]]
-d:[["children",{"s":"demo","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@e","v":"$f","s":"$c"},"c":"$Q10"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/salonyar/_next/static/chunks/1hzn6qf7bc_iu.css","precedence":"next"}],["$","script","script-0",{"src":"/salonyar/_next/static/chunks/3h7tpgimq560_.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/0p_nvmmdh-x3c.js","async":true}]],["$","html",null,{"lang":"fa","dir":"rtl","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var k=\"salonyar-theme\";var t=null;try{t=localStorage.getItem(k)}catch(e){}var d=t===\"dark\"||(t!==\"light\"&&window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches);if(d)document.documentElement.classList.add(\"dark\");}catch(e){}})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{\nwindow.addEventListener(\"error\",function(e){var t=e.target;if(!t||t.tagName!==\"IMG\")return;var s=t.getAttribute(\"src\")||\"\";if(s.indexOf(\"/icons/\")<0||t.getAttribute(\"data-retried\"))return;t.setAttribute(\"data-retried\",\"1\");t.src=s+(s.indexOf(\"?\")<0?\"?\":\"&\")+\"r=\"+Date.now();},true);\nwindow.addEventListener(\"load\",function(){try{var v=getComputedStyle(document.documentElement).getPropertyValue(\"--canvas\");if(v&&v.trim())return;var k=\"salonyar-heal\",last=0;try{last=+sessionStorage.getItem(k)||0}catch(x){}if(Date.now()-last<120000)return;try{sessionStorage.setItem(k,String(Date.now()))}catch(x){}var u=[];document.querySelectorAll('link[rel=\"stylesheet\"][href],script[src]').forEach(function(n){u.push(n.href||n.src)});Promise.all(u.map(function(h){return fetch(h,{cache:\"reload\"}).catch(function(){})})).then(function(){location.reload()});}catch(x){}});\n}catch(e){}})();"}}]]}],["$","body",null,{"className":"font-sans bg-canvas text-ink antialiased selection:bg-brand-fill selection:text-white","children":[["$","$L4",null,{}],["$","$L5",null,{"parallelRouterKey":"children","error":"$7","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/1pe5v1b_q_n5w.js","async":true}]],"template":["$","$L8",null,{}],"notFound":[["$","$La",null,{}],[]]}]]}]]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#26131B"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$18",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"سالن‌یار | پلتفرم ماژولار مدیریت و نوبت‌دهی آرایشگاه‌ها"}],["$","meta","1",{"name":"description","content":"سیستم مادر مدیریت سالن‌های زیبایی با اکستنشن‌های اختصاصی و سهمیه‌بندی سرور"}],["$","link","2",{"rel":"manifest","href":"/salonyar/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"سالن‌یار"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/salonyar/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/salonyar/apple-touch-icon.png"}],["$","$L1f","8",{}]]}]}],null]}],null]}],"p":"$@20","v":null,"s":"$c"}},"u":"$@21","b":"tJV537sQEKwKU6ua_qxpE"}
-15:{}
-16:"$10:0:1:d:r:props:children:0:props:serverProvidedParams:params"
-19:null
-c:300
-21:true
-c:C
-e:"$undefined"
-b:"$undefined"
-20:"$undefined"
-1a:"$undefined"
+2:T5da,(function(){try{
+window.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;var s=t.getAttribute("src")||"";if(s.indexOf("/icons/")<0||t.getAttribute("data-retried"))return;t.setAttribute("data-retried","1");t.src=s+(s.indexOf("?")<0?"?":"&")+"r="+Date.now();},true);
+function heal(){try{var k="salonyar-heal",last=0;try{last=+sessionStorage.getItem(k)||0}catch(x){}if(Date.now()-last<120000)return;try{sessionStorage.setItem(k,String(Date.now()))}catch(x){}
+var u=[];document.querySelectorAll('link[rel="stylesheet"][href],script[src]').forEach(function(n){u.push(n.href||n.src)});
+var clear=window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(c){return caches.delete(c)}))}).catch(function(){}):Promise.resolve();
+var upd=(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}).catch(function(){}):Promise.resolve();
+Promise.all([clear,upd]).then(function(){return Promise.all(u.map(function(h){return fetch(h,{cache:"reload"}).catch(function(){})}))}).then(function(){location.reload()});}catch(x){}}
+window.addEventListener("load",function(){try{var v=getComputedStyle(document.documentElement).getPropertyValue("--canvas");if(!v||!v.trim()){heal();return}setTimeout(function(){if(!document.documentElement.getAttribute("data-ready"))heal()},8000);}catch(x){}});
+}catch(e){}})();d:X
+10:X
+10:C
+11:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"Component":"$15","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@16","$@17"]}}],[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/1fv-ckeiso-0j.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/3bswvk1d7vapp.js","async":true}]],["$","$L18",null,{"children":["$","$19",null,{"name":"Next.MetadataOutlet","children":"$@1a"}]}]]}],"p":"$@1b","v":null,"s":"$d"}}]]
+e:[["children",{"s":"demo","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@f","v":"$10","s":"$d"},"c":"$Q11"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/salonyar/_next/static/chunks/1hzn6qf7bc_iu.css","precedence":"next"}],["$","script","script-0",{"src":"/salonyar/_next/static/chunks/2f9j054n1rqmf.js","async":true}],["$","script","script-1",{"src":"/salonyar/_next/static/chunks/0p_nvmmdh-x3c.js","async":true}]],["$","html",null,{"lang":"fa","dir":"rtl","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var k=\"salonyar-theme\";var t=null;try{t=localStorage.getItem(k)}catch(e){}var d=t===\"dark\"||(t!==\"light\"&&window.matchMedia&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches);if(d)document.documentElement.classList.add(\"dark\");}catch(e){}})();"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]]}],["$","body",null,{"className":"font-sans bg-canvas text-ink antialiased selection:bg-brand-fill selection:text-white","children":[["$","$L5",null,{}],["$","$L6",null,{"parallelRouterKey":"children","error":"$8","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/salonyar/_next/static/chunks/1pe5v1b_q_n5w.js","async":true}]],"template":["$","$L9",null,{}],"notFound":[["$","$Lb",null,{}],[]]}]]}]]}]]}],"p":"$@c","v":null,"s":"$d"},"c":"$Qe"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1d",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#26131B"}]]}],["$","$L1f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$19",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"سالن‌یار | پلتفرم ماژولار مدیریت و نوبت‌دهی آرایشگاه‌ها"}],["$","meta","1",{"name":"description","content":"سیستم مادر مدیریت سالن‌های زیبایی با اکستنشن‌های اختصاصی و سهمیه‌بندی سرور"}],["$","link","2",{"rel":"manifest","href":"/salonyar/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"سالن‌یار"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/salonyar/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/salonyar/apple-touch-icon.png"}],["$","$L20","8",{}]]}]}],null]}],null]}],"p":"$@21","v":null,"s":"$d"}},"u":"$@22","b":"qnZOUNDtFPK5XB-sqMNAN"}
+16:{}
+17:"$11:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+1a:null
+d:300
+22:true
+d:C
+f:"$undefined"
+c:"$undefined"
+21:"$undefined"
+1b:"$undefined"

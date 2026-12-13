@@ -1,5 +1,5 @@
-:HL["/salonyar/_next/static/chunks/3-28i1gbklsre.css","style"]
+:HL["/salonyar/_next/static/chunks/1hzn6qf7bc_iu.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"s","h":96,"c":"$Q2"}]]
-0:{"b":"CYgUCFJCA9sbJ_jZOLsRa","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"1ZuU6T1CilTBxNNv_AS5C","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

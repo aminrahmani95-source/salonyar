@@ -3,9 +3,25 @@
  * - Pages: network first, cached copy when offline.
  * - Built files (/_next/static, fonts, icons): cache first (their names change every build).
  * - Supabase / other servers: never cached (always live data).
+ * - Empty answers (GitHub sometimes sends an empty file right after an upload)
+ *   are never stored, so a broken copy can never stick.
  */
-const VERSION = "salonyar-v1";
+const VERSION = "salonyar-v2"; // v2: old caches (which may hold empty files) are thrown away
 const SCOPE = new URL(self.registration.scope).pathname; // e.g. /salonyar/
+
+/** Store a copy only when the answer is OK and not empty. */
+function storeIfGood(req, res) {
+  if (!res.ok) return;
+  res
+    .clone()
+    .arrayBuffer()
+    .then((buf) => {
+      if (buf.byteLength === 0) return;
+      const copy = new Response(buf, { status: res.status, statusText: res.statusText, headers: res.headers });
+      return caches.open(VERSION).then((c) => c.put(req, copy));
+    })
+    .catch(() => undefined);
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,8 +47,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          if (res.ok) caches.open(VERSION).then((c) => c.put(req, copy));
+          storeIfGood(req, res);
           return res;
         })
         .catch(() => caches.match(req).then((hit) => hit || caches.match(SCOPE)))
@@ -46,8 +61,7 @@ self.addEventListener("fetch", (event) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            const copy = res.clone();
-            if (res.ok) caches.open(VERSION).then((c) => c.put(req, copy));
+            storeIfGood(req, res);
             return res;
           })
       )

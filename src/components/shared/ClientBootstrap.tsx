@@ -8,6 +8,8 @@ import { applyTheme, currentTheme } from "@/lib/theme";
 /** One-time browser setup: error reporting, theme colour, and the offline app shell (service worker). */
 export function ClientBootstrap() {
   useEffect(() => {
+    // نشانه برای «خوددرمانی»: کدهای صفحه سالم رسیده و اجرا شده‌اند
+    document.documentElement.dataset.ready = "1";
     installGlobalErrorReporting();
     applyTheme(currentTheme()); // رنگ نوار بالای گوشی را با تم هماهنگ کن
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {

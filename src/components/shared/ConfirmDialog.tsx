@@ -80,18 +80,18 @@ export function ConfirmDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-white p-6 border border-[#EDE2DF] shadow-[0_24px_60px_-15px_rgba(38,19,27,0.28)] text-right text-[#26131B]"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-surface p-6 border border-line shadow-[0_24px_60px_-15px_rgba(38,19,27,0.28)] text-right text-ink"
     >
       <div className="space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#F8ECF0] border border-[#EDE2DF] text-[#8B324F] flex items-center justify-center">
+        <div className="w-12 h-12 rounded-2xl bg-blush border border-line text-brand flex items-center justify-center">
           <AlertTriangle className="w-5 h-5" />
         </div>
 
         <div className="space-y-1.5">
-          <h1 id={titleId} className="text-base font-extrabold text-[#26131B]">
+          <h1 id={titleId} className="text-base font-extrabold text-ink">
             {title}
           </h1>
-          <p className="text-xs text-[#6E5A62] leading-relaxed">{description}</p>
+          <p className="text-xs text-muted leading-relaxed">{description}</p>
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
@@ -99,7 +99,7 @@ export function ConfirmDialog({
             type="button"
             autoFocus
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl border border-[#EDE2DF] hover:bg-[#FCF8F7] text-[#6E5A62] hover:text-[#26131B] text-xs font-bold transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-line hover:bg-canvas text-muted hover:text-ink text-xs font-bold transition cursor-pointer"
           >
             {cancelLabel}
           </button>

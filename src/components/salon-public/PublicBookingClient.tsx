@@ -47,6 +47,7 @@ import { ToastRegion, useToasts } from "@/components/shared/ToastRegion";
 import { errorMessage, getBackend, type Backend } from "@/lib/backend";
 import { useLiveReload } from "@/lib/useLiveReload";
 import { salonAdminHref } from "@/lib/paths";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 interface PublicBookingClientProps {
   slug: string;
@@ -271,8 +272,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
   if (loading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#FCF8F7]">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#6E5A62]">
+      <div className="min-h-dvh flex items-center justify-center bg-canvas">
+        <div className="flex items-center gap-2 text-xs font-semibold text-muted">
           <Sparkles className="w-4 h-4 text-[#C69C6D] animate-pulse" />
           <span>در حال بارگذاری صفحه سالن...</span>
         </div>
@@ -282,15 +283,15 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
   if (loadError && !salon) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-[#FCF8F7] px-6 text-center">
-        <p className="text-base font-bold text-[#26131B]">{loadError}</p>
+      <div className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+        <p className="text-base font-bold text-ink">{loadError}</p>
         <button
           type="button"
           onClick={() => {
             setLoading(true);
             void loadSalon();
           }}
-          className="px-5 py-3 rounded-2xl bg-[#8B324F] text-white text-sm font-bold cursor-pointer"
+          className="px-5 py-3 rounded-2xl bg-brand-fill text-white text-sm font-bold cursor-pointer"
         >
           تلاش دوباره
         </button>
@@ -300,10 +301,10 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
   if (notFound || !salon) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#FCF8F7] px-4">
-        <div className="bg-white rounded-3xl p-8 border border-[#EDE2DF] shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center max-w-sm space-y-3">
-          <div className="text-base font-extrabold text-[#26131B]">سالن یافت نشد</div>
-          <p className="text-xs text-[#6E5A62]">آدرس واردشده معتبر نیست.</p>
+      <div className="min-h-dvh flex items-center justify-center bg-canvas px-4">
+        <div className="bg-surface rounded-3xl p-8 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center max-w-sm space-y-3">
+          <div className="text-base font-extrabold text-ink">سالن یافت نشد</div>
+          <p className="text-xs text-muted">آدرس واردشده معتبر نیست.</p>
           <Link
             href="/"
             className="inline-block px-5 py-2.5 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white text-xs font-bold"
@@ -316,12 +317,13 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
   }
 
   const accent = salon.branding.accentColor || "#8B324F";
+  const accentVar = { "--salon-accent": accent } as React.CSSProperties;
 
   // GATED: If online_booking extension is OFF for this salon
   if (!salon.extensions.online_booking) {
     return (
-      <div className="min-h-dvh bg-[#FCF8F7] silk-ambient flex items-center justify-center px-4">
-        <div className="bg-white rounded-3xl p-8 border border-[#EDE2DF] shadow-[0_20px_50px_-20px_rgba(38,19,27,0.16)] max-w-md w-full text-center space-y-5">
+      <div className="min-h-dvh bg-canvas silk-ambient flex items-center justify-center px-4">
+        <div className="bg-surface rounded-3xl p-8 border border-line shadow-[0_20px_50px_-20px_rgba(38,19,27,0.16)] max-w-md w-full text-center space-y-5">
           <div className="flex justify-center">
             <SalonLogo
               name={salon.name}
@@ -331,15 +333,15 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-[#26131B]">{salon.name}</h1>
-            <p className="text-xs text-[#6E5A62] mt-1">{salon.tagline}</p>
+            <h1 className="text-lg font-extrabold text-ink">{salon.name}</h1>
+            <p className="text-xs text-muted mt-1">{salon.tagline}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-[#FCF8F7] border border-[#EDE2DF] space-y-2">
-            <Lock className="w-5 h-5 text-[#8B324F] mx-auto" />
-            <div className="text-xs font-bold text-[#26131B]">
+          <div className="p-4 rounded-2xl bg-canvas border border-line space-y-2">
+            <Lock className="w-5 h-5 text-brand mx-auto" />
+            <div className="text-xs font-bold text-ink">
               رزرو آنلاین برای این سالن فعال نیست
             </div>
-            <p className="text-[11px] text-[#6E5A62]">
+            <p className="text-[11px] text-muted">
               این سالن فعلاً فقط به‌صورت تلفنی یا حضوری نوبت‌دهی انجام می‌دهد.
             </p>
           </div>
@@ -355,7 +357,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
           )}
           <Link
             href={salonAdminHref(salon.slug)}
-            className="block text-xs font-semibold text-[#6E5A62] hover:text-[#26131B] transition"
+            className="block text-xs font-semibold text-muted hover:text-ink transition"
           >
             ورود مدیر به دفتر نوبت سالن
           </Link>
@@ -365,9 +367,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
   }
 
   return (
-    <div className="min-h-dvh bg-[#FCF8F7] text-[#26131B] pb-28">
+    <div className="min-h-dvh bg-canvas text-ink pb-28">
       {/* Luxury Branded Header */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-[#EDE2DF] relative overflow-hidden">
+      <header className="bg-surface/90 backdrop-blur-md border-b border-line relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
@@ -383,32 +385,35 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 size="lg"
               />
               <div>
-                <h1 className="text-lg sm:text-xl font-black text-[#26131B]">{salon.name}</h1>
-                <p className="text-xs text-[#6E5A62] mt-0.5">{salon.tagline}</p>
+                <h1 className="text-lg sm:text-xl font-black text-ink">{salon.name}</h1>
+                <p className="text-xs text-muted mt-0.5">{salon.tagline}</p>
               </div>
             </div>
+            <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
             <Link
               href={salonAdminHref(salon.slug)}
-              className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7] hover:bg-[#F8ECF0]/60 text-[#26131B] shrink-0 transition"
+              className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl border border-line bg-canvas hover:bg-blush/60 text-ink shrink-0 transition"
             >
-              <Settings className="w-3.5 h-3.5 text-[#8B324F]" />
+              <Settings className="w-3.5 h-3.5 text-brand" />
               <span className="hidden sm:inline">دفتر سالن</span>
             </Link>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#6E5A62]">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted">
             {salon.address && (
               <span className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5" style={{ color: accent }} />
+                <MapPin className="w-3.5 h-3.5 salon-accent-icon" style={accentVar} />
                 {salon.address}
               </span>
             )}
             {salon.phone && (
               <a
                 href={`tel:${salon.phone}`}
-                className="flex items-center gap-1.5 hover:text-[#26131B] transition"
+                className="flex items-center gap-1.5 hover:text-ink transition"
               >
-                <Phone className="w-3.5 h-3.5" style={{ color: accent }} />
+                <Phone className="w-3.5 h-3.5 salon-accent-icon" style={accentVar} />
                 <span dir="ltr">{salon.phone}</span>
               </a>
             )}
@@ -417,9 +422,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 href={`https://instagram.com/${salon.instagram}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-[#26131B] transition"
+                className="flex items-center gap-1.5 hover:text-ink transition"
               >
-                <AtSign className="w-3.5 h-3.5" style={{ color: accent }} />
+                <AtSign className="w-3.5 h-3.5 salon-accent-icon" style={accentVar} />
                 <span dir="ltr">{salon.instagram}</span>
               </a>
             )}
@@ -428,7 +433,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
           <div
             role="tablist"
             aria-label="حالت رزرو یا پیگیری نوبت"
-            className="inline-flex bg-[#FCF8F7] border border-[#EDE2DF] p-1 rounded-2xl"
+            className="inline-flex bg-canvas border border-line p-1 rounded-2xl"
           >
             <button
               type="button"
@@ -437,7 +442,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
               onClick={() => setMode("book")}
               style={mode === "book" ? { backgroundColor: accent } : undefined}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                mode === "book" ? "text-white shadow-xs" : "text-[#6E5A62] hover:text-[#26131B]"
+                mode === "book" ? "text-white shadow-xs" : "text-muted hover:text-ink"
               }`}
             >
               رزرو نوبت
@@ -449,7 +454,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
               onClick={() => setMode("track")}
               style={mode === "track" ? { backgroundColor: accent } : undefined}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                mode === "track" ? "text-white shadow-xs" : "text-[#6E5A62] hover:text-[#26131B]"
+                mode === "track" ? "text-white shadow-xs" : "text-muted hover:text-ink"
               }`}
             >
               پیگیری نوبت من
@@ -463,16 +468,16 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
         {mode === "book" && !confirmed && step === 1 && salon.extensions.portfolio && portfolio.length > 0 && (
           <section className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-extrabold text-[#26131B]">نمونه کارهای اخیر سالن</div>
-              <span className="text-[11px] text-[#6E5A62]">گالری اختصاصی</span>
+              <div className="text-xs font-extrabold text-ink">نمونه کارهای اخیر سالن</div>
+              <span className="text-[11px] text-muted">گالری اختصاصی</span>
             </div>
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
               {portfolio.map((item) => (
                 <div
                   key={item.id}
-                  className="w-44 shrink-0 bg-white rounded-2xl overflow-hidden border border-[#EDE2DF] shadow-[0_8px_22px_-14px_rgba(38,19,27,0.16)]"
+                  className="w-44 shrink-0 bg-surface rounded-2xl overflow-hidden border border-line shadow-[0_8px_22px_-14px_rgba(38,19,27,0.16)]"
                 >
-                  <div className="aspect-[4/3] w-full bg-[#FCF8F7]">
+                  <div className="aspect-[4/3] w-full bg-canvas">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
@@ -480,8 +485,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                     />
                   </div>
                   <div className="p-2.5">
-                    <div className="text-[11px] font-bold text-[#26131B] truncate">{item.title}</div>
-                    <div className="text-[10px] text-[#6E5A62]">{item.category}</div>
+                    <div className="text-[11px] font-bold text-ink truncate">{item.title}</div>
+                    <div className="text-[10px] text-muted">{item.category}</div>
                   </div>
                 </div>
               ))}
@@ -490,9 +495,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
         )}
 
         {mode === "track" ? (
-          <div className="bg-white rounded-3xl p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
-            <h2 className="text-base font-extrabold text-[#26131B]">پیگیری و لغو نوبت</h2>
-            <p className="text-sm text-[#6E5A62] leading-relaxed">
+          <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
+            <h2 className="text-base font-extrabold text-ink">پیگیری و لغو نوبت</h2>
+            <p className="text-sm text-muted leading-relaxed">
               کد رهگیری‌ای که بعد از رزرو گرفتید و شماره موبایلتان را وارد کنید.
             </p>
             <form onSubmit={handleSearchTrack} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
@@ -507,7 +512,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 value={trackCode}
                 onChange={(e) => setTrackCode(e.target.value)}
                 placeholder="کد رهگیری (مثلاً SN-123456)"
-                className="px-3.5 py-3 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/60 text-base text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                className="px-3.5 py-3 rounded-xl border border-line bg-canvas/60 text-base text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
               />
               <label htmlFor={trackPhoneId} className="sr-only">
                 شماره موبایل
@@ -521,7 +526,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 value={trackPhone}
                 onChange={(e) => setTrackPhone(e.target.value)}
                 placeholder="شماره موبایل 0912..."
-                className="px-3.5 py-3 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/60 text-base text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                className="px-3.5 py-3 rounded-xl border border-line bg-canvas/60 text-base text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
               />
               <button
                 type="submit"
@@ -541,7 +546,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             {trackResults !== null && (
               <div className="space-y-2.5">
                 {trackResults.length === 0 ? (
-                  <div className="text-center py-6 text-xs text-[#6E5A62] bg-[#FCF8F7] rounded-2xl border border-[#EDE2DF]">
+                  <div className="text-center py-6 text-xs text-muted bg-canvas rounded-2xl border border-line">
                     نوبتی با این کد و شماره پیدا نشد. هر دو را دوباره بررسی کنید.
                   </div>
                 ) : (
@@ -552,22 +557,22 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                     return (
                       <div
                         key={apt.id}
-                        className="p-4 rounded-2xl border border-[#EDE2DF] bg-[#FCF8F7]/70 space-y-2"
+                        className="p-4 rounded-2xl border border-line bg-canvas/70 space-y-2"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm text-[#26131B]">
+                          <span className="font-bold text-sm text-ink">
                             {srv?.name || "خدمت زیبایی"}
                           </span>
                           <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${meta.badgeClass}`}>
                             {meta.label}
                           </span>
                         </div>
-                        <div className="text-xs text-[#6E5A62]">
+                        <div className="text-xs text-muted">
                           {formatPersianDate(apt.date)} • ساعت {toPersianDigits(apt.time)} •{" "}
                           {stf?.name || "-"}
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-[#EDE2DF]">
-                          <span className="text-[11px] font-mono text-[#6E5A62]" dir="ltr">
+                        <div className="flex items-center justify-between pt-2 border-t border-line">
+                          <span className="text-[11px] font-mono text-muted" dir="ltr">
                             {apt.trackingCode}
                           </span>
                           {(apt.status === "pending" || apt.status === "confirmed") && (
@@ -589,21 +594,21 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             )}
           </div>
         ) : confirmed ? (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2DF] shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center space-y-5">
+          <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center space-y-5">
             <div className="w-15 h-15 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-[#26131B]">نوبت شما ثبت شد</h2>
-              <p className="text-xs text-[#6E5A62] mt-1">
+              <h2 className="text-lg font-black text-ink">نوبت شما ثبت شد</h2>
+              <p className="text-xs text-muted mt-1">
                 کد پیگیری را برای مراجعات بعدی نزد خود نگه دارید.
               </p>
             </div>
 
-            <div className="bg-[#FCF8F7] rounded-2xl p-4 border border-[#EDE2DF] flex items-center justify-between">
+            <div className="bg-canvas rounded-2xl p-4 border border-line flex items-center justify-between">
               <div className="text-right">
-                <div className="text-[11px] text-[#6E5A62]">کد پیگیری</div>
-                <div className="text-base font-black text-[#26131B]" dir="ltr">
+                <div className="text-[11px] text-muted">کد پیگیری</div>
+                <div className="text-base font-black text-ink" dir="ltr">
                   {confirmed.trackingCode}
                 </div>
               </div>
@@ -614,27 +619,27 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                   setCopiedCode(true);
                   setTimeout(() => setCopiedCode(false), 2000);
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#EDE2DF] hover:bg-[#F8ECF0]/60 text-xs font-bold text-[#26131B] cursor-pointer transition"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface border border-line hover:bg-blush/60 text-xs font-bold text-ink cursor-pointer transition"
               >
                 {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedCode ? "کپی شد" : "کپی"}</span>
               </button>
             </div>
 
-            <div className="divide-y divide-[#EDE2DF] text-xs text-right">
+            <div className="divide-y divide-line text-xs text-right">
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#6E5A62]">خدمت</span>
-                <span className="font-bold text-[#26131B]">{selectedService?.name}</span>
+                <span className="text-muted">خدمت</span>
+                <span className="font-bold text-ink">{selectedService?.name}</span>
               </div>
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#6E5A62]">متخصص</span>
-                <span className="font-bold text-[#26131B]">
+                <span className="text-muted">متخصص</span>
+                <span className="font-bold text-ink">
                   {staff.find((s) => s.id === confirmed.staffId)?.name || "-"}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#6E5A62]">تاریخ و ساعت</span>
-                <span className="font-bold text-[#26131B]">
+                <span className="text-muted">تاریخ و ساعت</span>
+                <span className="font-bold text-ink">
                   {formatPersianDate(confirmed.date)} • {toPersianDigits(confirmed.time)}
                 </span>
               </div>
@@ -644,9 +649,9 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
               <button
                 type="button"
                 onClick={() => downloadIcs(confirmed)}
-                className="flex items-center justify-center gap-1.5 py-3 rounded-2xl border border-[#EDE2DF] hover:bg-[#FCF8F7] text-[#26131B] text-xs font-bold cursor-pointer transition"
+                className="flex items-center justify-center gap-1.5 py-3 rounded-2xl border border-line hover:bg-canvas text-ink text-xs font-bold cursor-pointer transition"
               >
-                <CalendarPlus className="w-4 h-4 text-[#8B324F]" />
+                <CalendarPlus className="w-4 h-4 text-brand" />
                 <span>افزودن به تقویم</span>
               </button>
               <button
@@ -669,7 +674,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
             {/* Editorial Step Indicator */}
             <nav
               aria-label="مراحل رزرو نوبت"
-              className="bg-white rounded-2xl p-3 border border-[#EDE2DF] shadow-[0_8px_24px_-14px_rgba(38,19,27,0.1)] flex items-center justify-between text-xs"
+              className="bg-surface rounded-2xl p-3 border border-line shadow-[0_8px_24px_-14px_rgba(38,19,27,0.1)] flex items-center justify-between text-xs"
             >
               {[
                 { id: 1, label: "خدمت" },
@@ -692,12 +697,12 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         ? "bg-emerald-600 text-white"
                         : step === s.id
                         ? "text-white shadow-xs"
-                        : "bg-[#FCF8F7] border border-[#EDE2DF] text-[#6E5A62]"
+                        : "bg-canvas border border-line text-muted"
                     }`}
                   >
                     {step > s.id ? <Check className="w-3 h-3" /> : toPersianDigits(s.id)}
                   </span>
-                  <span className={step === s.id ? "text-[#26131B]" : "text-[#6E5A62]"}>
+                  <span className={step === s.id ? "text-ink" : "text-muted"}>
                     {s.label}
                   </span>
                 </button>
@@ -706,21 +711,21 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 1: Services */}
             {step === 1 && (
-              <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
+              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h2 className="text-base font-extrabold text-[#26131B]">انتخاب خدمت</h2>
+                  <h2 className="text-base font-extrabold text-ink">انتخاب خدمت</h2>
                   <div className="relative sm:w-56">
                     <label htmlFor={serviceSearchId} className="sr-only">
                       جستجوی خدمت
                     </label>
-                    <Search className="w-4 h-4 text-[#9A858D] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-faint absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id={serviceSearchId}
                       type="text"
                       value={serviceSearch}
                       onChange={(e) => setServiceSearch(e.target.value)}
                       placeholder="جستجوی خدمت..."
-                      className="w-full pr-9 pl-3 py-2 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/60 text-xs text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                      className="w-full pr-9 pl-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:bg-surface focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
@@ -735,7 +740,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                         selectedCategory === cat
                           ? "text-white shadow-xs"
-                          : "bg-[#FCF8F7] border border-[#EDE2DF] text-[#6E5A62] hover:text-[#26131B]"
+                          : "bg-canvas border border-line text-muted hover:text-ink"
                       }`}
                     >
                       {cat}
@@ -762,27 +767,27 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         }
                         className={`text-right p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between gap-3 ${
                           active
-                            ? "bg-[#FCF8F7]"
-                            : "bg-white border-[#EDE2DF] hover:border-[#C69C6D]"
+                            ? "bg-canvas"
+                            : "bg-surface border-line hover:border-[#C69C6D]"
                         }`}
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className="font-bold text-sm text-[#26131B]">{srv.name}</h3>
-                            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F8ECF0] text-[#8B324F] shrink-0">
+                            <h3 className="font-bold text-sm text-ink">{srv.name}</h3>
+                            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-blush text-brand shrink-0">
                               {srv.category}
                             </span>
                           </div>
                           {srv.description && (
-                            <p className="text-xs text-[#6E5A62] mt-1 line-clamp-2">{srv.description}</p>
+                            <p className="text-xs text-muted mt-1 line-clamp-2">{srv.description}</p>
                           )}
                         </div>
-                        <div className="flex items-center justify-between pt-2.5 border-t border-[#EDE2DF]/80 text-xs">
-                          <span className="flex items-center gap-1 text-[#6E5A62]">
+                        <div className="flex items-center justify-between pt-2.5 border-t border-line/80 text-xs">
+                          <span className="flex items-center gap-1 text-muted">
                             <Clock className="w-3.5 h-3.5" />
                             {formatDuration(srv.durationMinutes)}
                           </span>
-                          <span className="font-extrabold text-[#26131B]">{formatPrice(srv.price)}</span>
+                          <span className="font-extrabold text-ink">{formatPrice(srv.price)}</span>
                         </div>
                       </button>
                     );
@@ -793,20 +798,20 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 2: Eligible Specialists ONLY */}
             {step === 2 && selectedService && (
-              <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
+              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-extrabold text-[#26131B]">
+                    <h2 className="text-base font-extrabold text-ink">
                       انتخاب متخصص برای «{selectedService.name}»
                     </h2>
-                    <p className="text-xs text-[#6E5A62] mt-0.5">
+                    <p className="text-xs text-muted mt-0.5">
                       فقط متخصصینی نمایش داده می‌شوند که این خدمت را انجام می‌دهند.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="flex items-center gap-1 text-xs font-bold text-[#6E5A62] hover:text-[#26131B] cursor-pointer"
+                    className="flex items-center gap-1 text-xs font-bold text-muted hover:text-ink cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                     <span>تغییر</span>
@@ -814,7 +819,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 </div>
 
                 {eligibleStaff.length === 0 ? (
-                  <div className="p-6 rounded-2xl bg-[#FCF8F7] border border-[#EDE2DF] text-center text-xs text-[#6E5A62]">
+                  <div className="p-6 rounded-2xl bg-canvas border border-line text-center text-xs text-muted">
                     متخصصی برای این خدمت تعریف نشده است.
                   </div>
                 ) : (
@@ -832,8 +837,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                       }
                       className={`p-4 rounded-2xl border text-right transition cursor-pointer flex items-center gap-3 ${
                         selectedStaffId === "any"
-                          ? "bg-[#FCF8F7]"
-                          : "border-[#EDE2DF] hover:border-[#C69C6D]"
+                          ? "bg-canvas"
+                          : "border-line hover:border-[#C69C6D]"
                       }`}
                     >
                       <div
@@ -843,8 +848,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         <Users className="w-5 h-5" />
                       </div>
                       <div>
-                        <div className="font-bold text-sm text-[#26131B]">اولین متخصص آزاد</div>
-                        <div className="text-xs text-[#6E5A62]">سریع‌ترین زمان خالی</div>
+                        <div className="font-bold text-sm text-ink">اولین متخصص آزاد</div>
+                        <div className="text-xs text-muted">سریع‌ترین زمان خالی</div>
                       </div>
                     </button>
 
@@ -870,17 +875,17 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                           }
                           className={`p-4 rounded-2xl border text-right transition cursor-pointer flex items-center gap-3 ${
                             active
-                              ? "bg-[#FCF8F7]"
-                              : "border-[#EDE2DF] hover:border-[#C69C6D]"
+                              ? "bg-canvas"
+                              : "border-line hover:border-[#C69C6D]"
                           }`}
                         >
-                          <div className="w-11 h-11 rounded-xl bg-[#F8ECF0] border border-[#EDE2DF] text-[#8B324F] font-extrabold flex items-center justify-center shrink-0">
+                          <div className="w-11 h-11 rounded-xl bg-blush border border-line text-brand font-extrabold flex items-center justify-center shrink-0">
                             {st.name.charAt(0)}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-bold text-sm text-[#26131B]">{st.name}</div>
-                            <div className="text-xs text-[#6E5A62]">{st.specialty}</div>
-                            <div className="text-[10px] text-[#9A858D] mt-1 truncate">
+                            <div className="font-bold text-sm text-ink">{st.name}</div>
+                            <div className="text-xs text-muted">{st.specialty}</div>
+                            <div className="text-[10px] text-faint mt-1 truncate">
                               ساعت {toPersianDigits(st.schedule.startTime)} تا{" "}
                               {toPersianDigits(st.schedule.endTime)} • روزها: {workDayNames}
                             </div>
@@ -895,18 +900,18 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 3: Date & Time */}
             {step === 3 && selectedService && (
-              <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-extrabold text-[#26131B]">انتخاب روز و ساعت</h2>
-                    <p className="text-xs text-[#6E5A62] mt-0.5">
+                    <h2 className="text-base font-extrabold text-ink">انتخاب روز و ساعت</h2>
+                    <p className="text-xs text-muted mt-0.5">
                       {toPersianDigits(availableCount)} زمان آزاد در این روز
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="flex items-center gap-1 text-xs font-bold text-[#6E5A62] hover:text-[#26131B] cursor-pointer"
+                    className="flex items-center gap-1 text-xs font-bold text-muted hover:text-ink cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                     <span>تغییر متخصص</span>
@@ -928,14 +933,14 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         className={`px-3.5 py-2.5 rounded-2xl border text-center min-w-[76px] transition cursor-pointer shrink-0 ${
                           active
                             ? "text-white shadow-xs"
-                            : "border-[#EDE2DF] hover:border-[#C69C6D] bg-[#FCF8F7]/60 text-[#26131B]"
+                            : "border-line hover:border-[#C69C6D] bg-canvas/60 text-ink"
                         }`}
                       >
-                        <div className={`text-[10px] ${active ? "text-white/85" : "text-[#9A858D]"}`}>
+                        <div className={`text-[10px] ${active ? "text-white/85" : "text-faint"}`}>
                           {d.weekday}
                         </div>
                         <div className="text-sm font-extrabold mt-0.5">{d.dayNumber}</div>
-                        <div className={`text-[10px] ${active ? "text-white/85" : "text-[#6E5A62]"}`}>
+                        <div className={`text-[10px] ${active ? "text-white/85" : "text-muted"}`}>
                           {d.monthLabel}
                         </div>
                       </button>
@@ -953,7 +958,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                     const Icon = group.icon;
                     return (
                       <div key={group.key} className="space-y-2">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#6E5A62]">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-muted">
                           <Icon className="w-3.5 h-3.5 text-[#C69C6D]" />
                           <span>{group.label}</span>
                         </div>
@@ -973,10 +978,10 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                                 }
                                 className={`py-2.5 rounded-xl text-xs font-bold border transition ${
                                   !slot.available
-                                    ? "bg-[#FCF8F7] text-[#C8B7BE] border-[#EDE2DF]/70 line-through cursor-not-allowed"
+                                    ? "bg-canvas text-[#C8B7BE] border-line/70 line-through cursor-not-allowed"
                                     : active
                                     ? "text-white cursor-pointer shadow-xs"
-                                    : "bg-white text-[#26131B] border-[#EDE2DF] hover:border-[#8B324F] cursor-pointer"
+                                    : "bg-surface text-ink border-line hover:border-brand cursor-pointer"
                                 }`}
                               >
                                 {toPersianDigits(slot.time)}
@@ -989,7 +994,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                   })}
 
                   {availableCount === 0 && (
-                    <div className="p-4 rounded-2xl bg-[#FCF8F7] border border-[#EDE2DF] text-[#6E5A62] text-xs text-center font-medium">
+                    <div className="p-4 rounded-2xl bg-canvas border border-line text-muted text-xs text-center font-medium">
                       در این تاریخ ساعت خالی موجود نیست. روز دیگری را انتخاب کنید.
                     </div>
                   )}
@@ -999,41 +1004,41 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
             {/* STEP 4: Simple Name + Phone (No CRM bloat) */}
             {step === 4 && selectedService && selectedTime && (
-              <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+              <section className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-extrabold text-[#26131B]">تایید نهایی نوبت</h2>
+                  <h2 className="text-base font-extrabold text-ink">تایید نهایی نوبت</h2>
                   <button
                     type="button"
                     onClick={() => setStep(3)}
-                    className="flex items-center gap-1 text-xs font-bold text-[#6E5A62] hover:text-[#26131B] cursor-pointer"
+                    className="flex items-center gap-1 text-xs font-bold text-muted hover:text-ink cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                     <span>تغییر ساعت</span>
                   </button>
                 </div>
 
-                <div className="bg-[#FCF8F7] rounded-2xl p-4 border border-[#EDE2DF] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="bg-canvas rounded-2xl p-4 border border-line grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div>
-                    <div className="text-[#6E5A62]">خدمت</div>
-                    <div className="font-bold text-[#26131B] mt-0.5">{selectedService.name}</div>
+                    <div className="text-muted">خدمت</div>
+                    <div className="font-bold text-ink mt-0.5">{selectedService.name}</div>
                   </div>
                   <div>
-                    <div className="text-[#6E5A62]">متخصص</div>
-                    <div className="font-bold text-[#26131B] mt-0.5">
+                    <div className="text-muted">متخصص</div>
+                    <div className="font-bold text-ink mt-0.5">
                       {selectedStaffId === "any"
                         ? "اولین متخصص آزاد"
                         : staff.find((s) => s.id === selectedStaffId)?.name}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#6E5A62]">زمان</div>
-                    <div className="font-bold text-[#26131B] mt-0.5">
+                    <div className="text-muted">زمان</div>
+                    <div className="font-bold text-ink mt-0.5">
                       {formatPersianDate(selectedDate)} • {toPersianDigits(selectedTime)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#6E5A62]">هزینه</div>
-                    <div className="font-extrabold text-[#8B324F] mt-0.5">
+                    <div className="text-muted">هزینه</div>
+                    <div className="font-extrabold text-brand mt-0.5">
                       {formatPrice(selectedService.price)}
                     </div>
                   </div>
@@ -1042,7 +1047,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 <form onSubmit={handleBook} className="space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="pub-cus-name" className="block text-[11px] font-bold text-[#26131B] mb-1.5">
+                      <label htmlFor="pub-cus-name" className="block text-[11px] font-bold text-ink mb-1.5">
                         نام و نام خانوادگی *
                       </label>
                       <input
@@ -1055,11 +1060,11 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="مثلاً: مهسا علوی"
-                        className="w-full px-3.5 py-3 rounded-xl border border-[#EDE2DF] text-sm text-[#26131B] bg-[#FCF8F7]/50 focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                        className="w-full px-3.5 py-3 rounded-xl border border-line text-sm text-ink bg-canvas/50 focus:bg-surface focus:outline-none focus:border-brand"
                       />
                     </div>
                     <div>
-                      <label htmlFor="pub-cus-phone" className="block text-[11px] font-bold text-[#26131B] mb-1.5">
+                      <label htmlFor="pub-cus-phone" className="block text-[11px] font-bold text-ink mb-1.5">
                         شماره موبایل *
                       </label>
                       <input
@@ -1074,12 +1079,12 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="09123456789"
-                        className="w-full px-3.5 py-3 rounded-xl border border-[#EDE2DF] text-sm text-right text-[#26131B] bg-[#FCF8F7]/50 focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                        className="w-full px-3.5 py-3 rounded-xl border border-line text-sm text-right text-ink bg-canvas/50 focus:bg-surface focus:outline-none focus:border-brand"
                       />
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="pub-cus-notes" className="block text-[11px] font-bold text-[#26131B] mb-1.5">
+                    <label htmlFor="pub-cus-notes" className="block text-[11px] font-bold text-ink mb-1.5">
                       توضیحات کوتاه (اختیاری)
                     </label>
                     <input
@@ -1088,7 +1093,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="اگر نکته خاصی مد نظرتان هست بنویسید..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] text-sm text-[#26131B] bg-[#FCF8F7]/50 focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm text-ink bg-canvas/50 focus:bg-surface focus:outline-none focus:border-brand"
                     />
                   </div>
 
@@ -1118,13 +1123,13 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
 
       {/* Sticky Bottom Bar */}
       {mode === "book" && !confirmed && selectedService && step < 4 && (
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#EDE2DF] shadow-[0_-10px_30px_-15px_rgba(38,19,27,0.12)]">
+        <div className="fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-line shadow-[0_-10px_30px_-15px_rgba(38,19,27,0.12)]">
           <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-extrabold text-[#26131B] truncate">
+              <div className="text-xs font-extrabold text-ink truncate">
                 {selectedService.name}
               </div>
-              <div className="text-[11px] text-[#6E5A62] mt-0.5">
+              <div className="text-[11px] text-muted mt-0.5">
                 {formatPrice(selectedService.price)} • {formatDuration(selectedService.durationMinutes)}
               </div>
             </div>

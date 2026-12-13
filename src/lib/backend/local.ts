@@ -4,6 +4,7 @@
  * in demos and tests. NOT secure (everything is in the browser) — never used
  * when a real Supabase server is configured.
  */
+import { jalaliMonthKey } from "@/lib/jalali";
 import { calculateOrderPriceUsd } from "../extensions";
 import { isValidIranPhone, normalizeIranPhone, toEnglishDigits } from "../format";
 import {
@@ -270,7 +271,7 @@ export class LocalBackend implements Backend {
 
     const salonApts = db.appointments.filter((a) => a.salonId === salon.id);
     const max = salon.quota.maxMonthlyBookings;
-    if (max > 0 && getMonthlyBookingCount(salon.id, salonApts, input.date.slice(0, 7)) >= max) {
+    if (max > 0 && getMonthlyBookingCount(salon.id, salonApts, jalaliMonthKey(input.date)) >= max) {
       fail(`سقف نوبت ماهانه این سالن (${max} نوبت) تکمیل شده است. برای ثبت نوبت بیشتر، سهمیه باید از سیستم مادر افزایش یابد.`);
     }
     if (input.source === "online") {
@@ -618,7 +619,7 @@ export class LocalBackend implements Backend {
   async getPlatformOverview(): Promise<SalonWithStats[]> {
     const db = this.load();
     this.requireSuper(db);
-    const monthPrefix = isoDate(this.now()).slice(0, 7);
+    const monthPrefix = jalaliMonthKey(isoDate(this.now()));
     return db.salons.map((salon) => {
       const owner = db.users.find((u) => u.salonId === salon.id);
       return {

@@ -45,6 +45,7 @@ import { SchemaBanner } from "./SchemaBanner";
 import { SalonLogo } from "@/components/shared/SalonLogo";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ToastRegion, useToasts } from "@/components/shared/ToastRegion";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 export function SuperAdminConsole() {
   const backend = useMemo(() => getBackend(), []);
@@ -331,29 +332,31 @@ export function SuperAdminConsole() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#FCF8F7] pb-16">
+    <div className="min-h-dvh bg-canvas pb-16">
       {/* Header */}
       <header className="bg-gradient-to-l from-[#2D111C] via-[#531B31] to-[#8B324F] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white text-[#26131B] flex items-center justify-center font-black">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-surface text-ink flex items-center justify-center font-black">
               م
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-extrabold">سیستم مادر پلتفرم</h1>
-              <p className="text-[11px] text-[#9A858E]">
+              <p className="hidden sm:block text-[11px] text-faint">
                 مدیریت سالن‌ها، سهمیه‌بندی سرور و فعال‌سازی اکستنشن‌ها
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle tone="onDark" />
             <Link
               href="/"
+              aria-label="صفحه اصلی"
               className="flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 rounded-xl transition"
             >
               <ArrowRight className="w-3.5 h-3.5" />
-              <span>صفحه اصلی</span>
+              <span className="hidden sm:inline">صفحه اصلی</span>
             </Link>
             <button
               type="button"
@@ -368,7 +371,7 @@ export function SuperAdminConsole() {
               type="button"
               onClick={logout}
               aria-label="خروج"
-              className="p-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-[#9A858E] hover:text-white transition cursor-pointer"
+              className="p-2 rounded-xl bg-gradient-to-l from-[#8B324F] to-[#5D1D33] hover:opacity-95 shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)] text-faint hover:text-white transition cursor-pointer"
               title="خروج"
             >
               <LogOut className="w-4 h-4" />
@@ -389,45 +392,45 @@ export function SuperAdminConsole() {
         )}
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF]">
-            <div className="flex items-center justify-between text-xs text-[#6E5A62]">
+          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
+            <div className="flex items-center justify-between text-xs text-muted">
               <span>تعداد سالن‌ها</span>
-              <Building2 className="w-4 h-4 text-[#26131B]" />
+              <Building2 className="w-4 h-4 text-ink" />
             </div>
-            <div className="text-2xl font-extrabold text-[#26131B] mt-1.5">
+            <div className="text-2xl font-extrabold text-ink mt-1.5">
               {toPersianDigits(totals.totalSalons)}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF]">
-            <div className="flex items-center justify-between text-xs text-[#6E5A62]">
+          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
+            <div className="flex items-center justify-between text-xs text-muted">
               <span>سالن‌های فعال</span>
               <Layers className="w-4 h-4 text-emerald-600" />
             </div>
-            <div className="text-2xl font-extrabold text-[#26131B] mt-1.5">
+            <div className="text-2xl font-extrabold text-ink mt-1.5">
               {toPersianDigits(totals.activeSalons)}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF]">
-            <div className="flex items-center justify-between text-xs text-[#6E5A62]">
+          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
+            <div className="flex items-center justify-between text-xs text-muted">
               <span>کل نوبت‌های این ماه سرور</span>
-              <Server className="w-4 h-4 text-[#26131B]" />
+              <Server className="w-4 h-4 text-ink" />
             </div>
-            <div className="text-2xl font-extrabold text-[#26131B] mt-1.5">
+            <div className="text-2xl font-extrabold text-ink mt-1.5">
               {toPersianDigits(totals.totalMonthlyBookings)}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF]">
-            <div className="flex items-center justify-between text-xs text-[#6E5A62]">
+          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line">
+            <div className="flex items-center justify-between text-xs text-muted">
               <span>درآمد اشتراک ماهانه (MRR)</span>
               <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1.5 truncate">
               {formatPrice(totals.totalMrr)}
             </div>
-            <div className="text-[11px] font-bold text-[#9A858E]" dir="ltr">
+            <div className="text-[11px] font-bold text-faint" dir="ltr">
               ${totals.totalMrrUsd} / month
             </div>
           </div>
@@ -451,8 +454,8 @@ export function SuperAdminConsole() {
                 onClick={() => setTab(item.id as "salons" | "orders" | "finance")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold border transition cursor-pointer ${
                   active
-                    ? "bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white border-[#8B324F] shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)]"
-                    : "bg-white text-[#6E5A62] border-[#EDE2DF] hover:border-[#C69C6D]"
+                    ? "bg-gradient-to-l from-[#8B324F] to-[#5D1D33] text-white border-brand shadow-[0_8px_20px_-8px_rgba(139,50,79,0.5)]"
+                    : "bg-surface text-muted border-line hover:border-[#C69C6D]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -460,7 +463,7 @@ export function SuperAdminConsole() {
                 {"badge" in item && item.badge ? (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                      active ? "bg-amber-400 text-[#26131B]" : "bg-amber-100 text-amber-900"
+                      active ? "bg-amber-400 text-ink" : "bg-amber-100 text-amber-900"
                     }`}
                   >
                     {toPersianDigits(item.badge)}
@@ -475,13 +478,13 @@ export function SuperAdminConsole() {
         {tab === "finance" && (
           <form
             onSubmit={handleSaveUsdRate}
-            className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-[#EDE2DF] space-y-5"
+            className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-line space-y-5"
           >
             <div>
-              <h2 className="text-base font-extrabold text-[#26131B]">
+              <h2 className="text-base font-extrabold text-ink">
                 نرخ روز دلار و اطلاعات کارت واریز وجه
               </h2>
-              <p className="text-xs text-[#6E5A62] mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 قیمت دلاری فقط در سیستم مادر نمایش داده می‌شود و در صفحات عمومی معادل تومانی محاسبه
                 می‌گردد.
               </p>
@@ -489,46 +492,46 @@ export function SuperAdminConsole() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#4D363F] mb-1.5">
+                <label htmlFor="sa-494" className="block text-xs font-bold text-ink-2 mb-1.5">
                   نرخ روز دلار (تومان) *
                 </label>
-                <input
+                <input id="sa-494"
                   type="text"
                   inputMode="numeric"
                   dir="ltr"
                   value={usdRateDraft}
                   onChange={(e) => setUsdRateDraft(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] text-sm font-bold text-center"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm font-bold text-center"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4D363F] mb-1.5">
+                <label htmlFor="sa-507" className="block text-xs font-bold text-ink-2 mb-1.5">
                   شماره کارت مقصد *
                 </label>
-                <input
+                <input id="sa-507"
                   type="text"
                   dir="ltr"
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] text-xs font-mono text-center"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs font-mono text-center"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4D363F] mb-1.5">نام صاحب حساب</label>
-                <input
+                <label htmlFor="sa-519" className="block text-xs font-bold text-ink-2 mb-1.5">نام صاحب حساب</label>
+                <input id="sa-519"
                   type="text"
                   value={holderName}
                   onChange={(e) => setHolderName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4D363F] mb-1.5">نام بانک</label>
-                <input
+                <label htmlFor="sa-528" className="block text-xs font-bold text-ink-2 mb-1.5">نام بانک</label>
+                <input id="sa-528"
                   type="text"
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs"
                 />
               </div>
             </div>
@@ -544,16 +547,16 @@ export function SuperAdminConsole() {
         )}
 
         {tab === "finance" && (
-          <section className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-[#EDE2DF] space-y-4">
+          <section className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-line space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-[#26131B]">گزارش خطاهای برنامه</h2>
-                <p className="text-sm text-[#6E5A62] mt-0.5">
+                <h2 className="text-base font-extrabold text-ink">گزارش خطاهای برنامه</h2>
+                <p className="text-sm text-muted mt-0.5">
                   خطاهایی که روی گوشی یا مرورگر کاربران رخ داده، خودکار اینجا ثبت می‌شود.
                 </p>
               </div>
               <div className="flex gap-2">
-                <button type="button" onClick={() => void loadErrorReports()} className="px-4 py-2 rounded-xl border border-[#EDE2DF] text-sm font-bold cursor-pointer">
+                <button type="button" onClick={() => void loadErrorReports()} className="px-4 py-2 rounded-xl border border-line text-sm font-bold cursor-pointer">
                   {errorReports === null ? "نمایش گزارش‌ها" : "به‌روزرسانی"}
                 </button>
                 {errorReports && errorReports.length > 0 && (
@@ -569,14 +572,14 @@ export function SuperAdminConsole() {
               ) : (
                 <ul className="space-y-2 max-h-96 overflow-y-auto">
                   {errorReports.map((r) => (
-                    <li key={r.id} className="p-3 rounded-xl bg-[#FCF8F7] border border-[#EDE2DF] text-sm space-y-1">
-                      <div className="flex flex-wrap gap-2 text-xs text-[#6E5A62]">
+                    <li key={r.id} className="p-3 rounded-xl bg-canvas border border-line text-sm space-y-1">
+                      <div className="flex flex-wrap gap-2 text-xs text-muted">
                         <span>{new Date(r.createdAt).toLocaleString("fa-IR")}</span>
                         <span dir="ltr">{r.context}</span>
                         {r.salonSlug && <span dir="ltr">/{r.salonSlug}</span>}
                         {r.page && <span dir="ltr">{r.page}</span>}
                       </div>
-                      <div className="text-[#26131B] break-words" dir="auto">{r.message}</div>
+                      <div className="text-ink break-words" dir="auto">{r.message}</div>
                     </li>
                   ))}
                 </ul>
@@ -588,22 +591,22 @@ export function SuperAdminConsole() {
         {tab === "orders" && (
           <div className="space-y-3">
             {orders.length === 0 ? (
-              <div className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-xs text-[#9A858E] border border-[#EDE2DF]">
+              <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-xs text-faint border border-line">
                 هنوز هیچ سفارش خریدی از صفحه اصلی ثبت نشده است.
               </div>
             ) : (
               orders.map((ord) => (
                 <div
                   key={ord.id}
-                  className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-5 border border-[#EDE2DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-5 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-extrabold text-sm text-[#26131B]">{ord.salonName}</span>
-                      <span dir="ltr" className="text-[11px] font-mono bg-[#F8ECF0] px-2 py-0.5 rounded-md">
+                      <span className="font-extrabold text-sm text-ink">{ord.salonName}</span>
+                      <span dir="ltr" className="text-[11px] font-mono bg-blush px-2 py-0.5 rounded-md">
                         /s/{ord.salonSlug}
                       </span>
-                      <span dir="ltr" className="text-[11px] font-bold text-[#6E5A62]">
+                      <span dir="ltr" className="text-[11px] font-bold text-muted">
                         {ord.orderCode}
                       </span>
                       <span
@@ -623,13 +626,13 @@ export function SuperAdminConsole() {
                       </span>
                     </div>
 
-                    <div className="text-xs text-[#6E5A62] flex flex-wrap gap-x-3 gap-y-1">
+                    <div className="text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
                       <span>
                         مدیر: <strong dir="ltr">{ord.ownerPhone}</strong>
                       </span>
                       <span>•</span>
                       <span>
-                        مبلغ: <strong className="text-[#26131B]">{formatPrice(ord.amountToman)}</strong>{" "}
+                        مبلغ: <strong className="text-ink">{formatPrice(ord.amountToman)}</strong>{" "}
                         (<span dir="ltr">${ord.amountUsdSnapshot}</span>)
                       </span>
                       <span>•</span>
@@ -675,13 +678,13 @@ export function SuperAdminConsole() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             <div className="relative flex-1 min-w-[200px] max-w-xs">
-              <Search className="w-4 h-4 text-[#9A858E] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-faint absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={salonSearch}
                 onChange={(e) => setSalonSearch(e.target.value)}
                 placeholder="جستجوی نام سالن، slug یا موبایل..."
-                className="w-full pr-9 pl-3 py-2 rounded-xl border border-[#EDE2DF] bg-white text-xs focus:outline-none focus:border-[#8B324F]"
+                className="w-full pr-9 pl-3 py-2 rounded-xl border border-line bg-surface text-xs focus:outline-none focus:border-brand"
               />
             </div>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
@@ -701,7 +704,7 @@ export function SuperAdminConsole() {
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     planFilter === f.id
                       ? "bg-[#2D111C] text-[#F3E6D8]"
-                      : "bg-white text-[#6E5A62] border border-[#EDE2DF] hover:border-[#C69C6D]"
+                      : "bg-surface text-muted border border-line hover:border-[#C69C6D]"
                   }`}
                 >
                   {f.label}
@@ -724,54 +727,54 @@ export function SuperAdminConsole() {
         {showCreate && (
           <form
             onSubmit={handleCreateSalon}
-            className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-[#EDE2DF] shadow-xs space-y-5"
+            className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-6 border border-line shadow-xs space-y-5"
           >
-            <h3 className="text-sm font-extrabold text-[#26131B]">ثبت سالن زیبایی جدید</h3>
+            <h3 className="text-sm font-extrabold text-ink">ثبت سالن زیبایی جدید</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1">نام سالن *</label>
-                <input
+                <label htmlFor="sa-734" className="block text-xs font-semibold text-muted mb-1">نام سالن *</label>
+                <input id="sa-734"
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="مثلاً: استودیو مریم"
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1">
+                <label htmlFor="sa-745" className="block text-xs font-semibold text-muted mb-1">
                   آدرس اختصاصی (Slug) *
                 </label>
-                <input
+                <input id="sa-745"
                   type="text"
                   required
                   dir="ltr"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="maryam-studio"
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1">
+                <label htmlFor="sa-759" className="block text-xs font-semibold text-muted mb-1">
                   موبایل مدیر سالن *
                 </label>
-                <input
+                <input id="sa-759"
                   type="tel"
                   required
                   dir="ltr"
                   value={ownerPhone}
                   onChange={(e) => setOwnerPhone(e.target.value)}
                   placeholder="09123456789"
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs text-right"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs text-right"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1">
+                <label htmlFor="sa-773" className="block text-xs font-semibold text-muted mb-1">
                   رمز ورود مدیر سالن * (حداقل ۶ کاراکتر)
                 </label>
-                <input
+                <input id="sa-773"
                   type="text"
                   required
                   minLength={6}
@@ -779,20 +782,20 @@ export function SuperAdminConsole() {
                   autoComplete="off"
                   value={ownerPassword}
                   onChange={(e) => setOwnerPassword(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs font-mono text-left"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs font-mono text-left"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1.5">
+                <label htmlFor="sa-791" className="block text-xs font-semibold text-muted mb-1.5">
                   پلن اولیه
                 </label>
-                <select
+                <select id="sa-791"
                   value={planId}
                   onChange={(e) => setPlanId(e.target.value as PlanId)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
                 >
                   {PLAN_PRESETS.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -803,9 +806,9 @@ export function SuperAdminConsole() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1.5">
+                <p className="block text-xs font-semibold text-muted mb-1.5">
                   رنگ برند سالن
-                </label>
+                </p>
                 <div className="flex items-center gap-2 pt-1">
                   {BRAND_ACCENTS.map((c) => (
                     <button
@@ -814,8 +817,10 @@ export function SuperAdminConsole() {
                       onClick={() => setAccentColor(c.hex)}
                       style={{ backgroundColor: c.hex }}
                       title={c.label}
+                      aria-label={`رنگ ${c.label}`}
+                      aria-pressed={accentColor === c.hex}
                       className={`w-7 h-7 rounded-full transition cursor-pointer ${
-                        accentColor === c.hex ? "ring-2 ring-offset-2 ring-[#8B324F] scale-110" : ""
+                        accentColor === c.hex ? "ring-2 ring-offset-2 ring-brand scale-110" : ""
                       }`}
                     />
                   ))}
@@ -823,14 +828,14 @@ export function SuperAdminConsole() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#6E5A62] mb-1.5">
+                <label htmlFor="sa-828" className="block text-xs font-semibold text-muted mb-1.5">
                   لوگوی سالن (اختیاری)
                 </label>
-                <input
+                <input id="sa-828"
                   type="file"
                   accept="image/*"
                   onChange={handleLogoFile}
-                  className="text-xs text-[#6E5A62] file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#F8ECF0] file:text-[#3B242D] file:font-semibold cursor-pointer"
+                  className="text-xs text-muted file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blush file:text-ink-2 file:font-semibold cursor-pointer"
                 />
               </div>
             </div>
@@ -851,9 +856,9 @@ export function SuperAdminConsole() {
 
         {/* Salons List */}
         {loading ? (
-          <div className="text-center py-12 text-xs text-[#9A858E]">در حال بارگذاری...</div>
+          <div className="text-center py-12 text-xs text-faint">در حال بارگذاری...</div>
         ) : filteredSalons.length === 0 ? (
-          <div className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-xs text-[#9A858E] border border-[#EDE2DF]">
+          <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-xs text-faint border border-line">
             سالنی با این فیلتر یافت نشد.
           </div>
         ) : (
@@ -870,7 +875,7 @@ export function SuperAdminConsole() {
               return (
                 <div
                   key={salon.id}
-                  className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 sm:p-6 border border-[#EDE2DF] space-y-5"
+                  className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 sm:p-6 border border-line space-y-5"
                 >
                   {/* Salon Header Row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -883,15 +888,15 @@ export function SuperAdminConsole() {
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-extrabold text-base text-[#26131B]">{salon.name}</h3>
+                          <h3 className="font-extrabold text-base text-ink">{salon.name}</h3>
                           <span
                             dir="ltr"
-                            className="text-[11px] font-mono bg-[#F8ECF0] text-[#6E5A62] px-2 py-0.5 rounded-md"
+                            className="text-[11px] font-mono bg-blush text-muted px-2 py-0.5 rounded-md"
                           >
                             /s/{salon.slug}
                           </span>
                         </div>
-                        <div className="text-xs text-[#6E5A62] mt-0.5">
+                        <div className="text-xs text-muted mt-0.5">
                           مدیر: <span dir="ltr">{salon.ownerPhone}</span> •{" "}
                           {toPersianDigits(salon.stats.staffCount)} متخصص •{" "}
                           {toPersianDigits(salon.stats.serviceCount)} خدمت
@@ -900,11 +905,11 @@ export function SuperAdminConsole() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="px-3.5 py-2 rounded-xl bg-[#FAF3F0] border border-[#EDE2DF] text-xs">
-                        <span className="text-[#6E5A62]">تعرفه ماهانه: </span>
-                        <strong className="text-[#26131B]" dir="ltr">${monthlyPriceUsd}</strong>
-                        <span className="text-[#9A858E] mx-1">•</span>
-                        <strong className="text-[#26131B]">{formatPrice(monthlyPrice)}</strong>
+                      <div className="px-3.5 py-2 rounded-xl bg-mist border border-line text-xs">
+                        <span className="text-muted">تعرفه ماهانه: </span>
+                        <strong className="text-ink" dir="ltr">${monthlyPriceUsd}</strong>
+                        <span className="text-faint mx-1">•</span>
+                        <strong className="text-ink">{formatPrice(monthlyPrice)}</strong>
                       </div>
                       <Link
                         href={salonAdminHref(salon.slug)}
@@ -915,7 +920,7 @@ export function SuperAdminConsole() {
                       </Link>
                       <Link
                         href={salonPublicHref(salon.slug)}
-                        className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#EDE2DF] hover:bg-[#FAF3F0] text-[#4D363F] text-xs font-bold transition"
+                        className="flex items-center gap-1 px-3 py-2 rounded-xl border border-line hover:bg-mist text-ink-2 text-xs font-bold transition"
                       >
                         <span>صفحه مشتری</span>
                         <ExternalLink className="w-3 h-3" />
@@ -923,7 +928,7 @@ export function SuperAdminConsole() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteSalon(salon)}
-                        className="p-2 text-[#9A858E] hover:text-rose-600 cursor-pointer"
+                        className="p-2 text-faint hover:text-rose-600 cursor-pointer"
                         title="حذف سالن"
                         aria-label={`حذف سالن ${salon.name}`}
                       >
@@ -939,15 +944,15 @@ export function SuperAdminConsole() {
                     </span>
                     {salon.owner ? (
                       <>
-                        <span className="text-[#6E5A62]">
-                          حساب مدیر: <strong className="text-[#26131B]">{salon.owner.name}</strong>{" "}
+                        <span className="text-muted">
+                          حساب مدیر: <strong className="text-ink">{salon.owner.name}</strong>{" "}
                           <span dir="ltr">{salon.owner.phone}</span>
                           {!salon.owner.active && <span className="text-rose-700 font-bold"> (غیرفعال)</span>}
                         </span>
                         <button
                           type="button"
                           onClick={() => setResettingOwner(salon)}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#EDE2DF] hover:bg-[#FAF3F0] font-bold cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:bg-mist font-bold cursor-pointer"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
                           تغییر رمز
@@ -955,7 +960,7 @@ export function SuperAdminConsole() {
                         <button
                           type="button"
                           onClick={() => void toggleOwnerActive(salon)}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#EDE2DF] hover:bg-[#FAF3F0] font-bold cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:bg-mist font-bold cursor-pointer"
                         >
                           {salon.owner.active ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
                           {salon.owner.active ? "غیرفعال کردن حساب" : "فعال کردن حساب"}
@@ -967,7 +972,7 @@ export function SuperAdminConsole() {
                     <button
                       type="button"
                       onClick={() => void toggleSalonActive(salon)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#EDE2DF] hover:bg-[#FAF3F0] font-bold cursor-pointer"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:bg-mist font-bold cursor-pointer"
                     >
                       <Power className="w-3.5 h-3.5" />
                       {salon.active ? "توقف سالن" : "فعال‌سازی سالن"}
@@ -975,12 +980,12 @@ export function SuperAdminConsole() {
                   </div>
 
                   {/* Plan Presets & Server Quotas */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-[#FAF3F0] rounded-2xl p-4 border border-[#F3EAE7]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-mist rounded-2xl p-4 border border-line">
                     {/* Plan Quick Switch */}
                     <div>
-                      <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                      <p className="block text-[11px] font-bold text-muted mb-1.5">
                         تغییر سریع پلن پایه
-                      </label>
+                      </p>
                       <div className="flex gap-1.5">
                         {PLAN_PRESETS.map((p) => (
                           <button
@@ -989,8 +994,8 @@ export function SuperAdminConsole() {
                             onClick={() => applyPreset(salon, p.id)}
                             className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                               salon.planId === p.id
-                                ? "bg-[#8B324F] text-white border-[#8B324F]"
-                                : "bg-white text-[#6E5A62] border-[#EDE2DF] hover:border-[#C69C6D]"
+                                ? "bg-brand-fill text-white border-brand"
+                                : "bg-surface text-muted border-line hover:border-[#C69C6D]"
                             }`}
                           >
                             {p.id === "starter" ? "شروع" : p.id === "growth" ? "رشد" : "حرفه‌ای"}
@@ -1002,8 +1007,8 @@ export function SuperAdminConsole() {
                     {/* Monthly Booking Quota */}
                     <div>
                       <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-bold text-[#6E5A62]">سهمیه نوبت ماهانه سرور</span>
-                        <span className="font-bold text-[#3B242D]">
+                        <span className="font-bold text-muted">سهمیه نوبت ماهانه سرور</span>
+                        <span className="font-bold text-ink-2">
                           {toPersianDigits(salon.stats.usedThisMonth)} از{" "}
                           {maxBookings === 0 ? "نامحدود" : toPersianDigits(maxBookings)}
                         </span>
@@ -1013,7 +1018,7 @@ export function SuperAdminConsole() {
                         onChange={(e) =>
                           updateQuota(salon, "maxMonthlyBookings", Number(e.target.value))
                         }
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#EDE2DF] bg-white text-xs font-semibold"
+                        className="w-full px-3 py-1.5 rounded-lg border border-line bg-surface text-xs font-semibold"
                       >
                         <option value={100}>تا ۱۰۰ نوبت در ماه (پایه)</option>
                         <option value={200}>تا ۲۰۰ نوبت در ماه</option>
@@ -1022,11 +1027,11 @@ export function SuperAdminConsole() {
                         <option value={0}>نامحدود (VIP)</option>
                       </select>
                       {maxBookings > 0 && (
-                        <div className="h-1.5 bg-[#EDE2DF] rounded-full mt-2 overflow-hidden">
+                        <div className="h-1.5 bg-line rounded-full mt-2 overflow-hidden">
                           <div
                             style={{ width: `${usagePct}%` }}
                             className={`h-full rounded-full ${
-                              usagePct >= 90 ? "bg-rose-600" : "bg-[#8B324F]"
+                              usagePct >= 90 ? "bg-rose-600" : "bg-brand-fill"
                             }`}
                           />
                         </div>
@@ -1036,15 +1041,15 @@ export function SuperAdminConsole() {
                     {/* Staff Quota */}
                     <div>
                       <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-bold text-[#6E5A62]">سقف تعداد متخصصین</span>
-                        <span className="font-bold text-[#3B242D]">
+                        <span className="font-bold text-muted">سقف تعداد متخصصین</span>
+                        <span className="font-bold text-ink-2">
                           {toPersianDigits(salon.stats.staffCount)} فعال
                         </span>
                       </div>
                       <select
                         value={salon.quota.maxStaff}
                         onChange={(e) => updateQuota(salon, "maxStaff", Number(e.target.value))}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#EDE2DF] bg-white text-xs font-semibold"
+                        className="w-full px-3 py-1.5 rounded-lg border border-line bg-surface text-xs font-semibold"
                       >
                         <option value={2}>حداکثر ۲ متخصص</option>
                         <option value={6}>حداکثر ۶ متخصص</option>
@@ -1056,8 +1061,8 @@ export function SuperAdminConsole() {
                     {/* SMS Quota Pack */}
                     <div>
                       <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-bold text-[#6E5A62]">بسته پیامک ماهانه</span>
-                        <span className="font-bold text-[#3B242D]">
+                        <span className="font-bold text-muted">بسته پیامک ماهانه</span>
+                        <span className="font-bold text-ink-2">
                           {(salon.quota.maxMonthlySms ?? 0) === 0
                             ? "غیرفعال"
                             : `${toPersianDigits(salon.quota.maxMonthlySms ?? 0)} عدد`}
@@ -1066,7 +1071,7 @@ export function SuperAdminConsole() {
                       <select
                         value={salon.quota.maxMonthlySms ?? 0}
                         onChange={(e) => updateQuota(salon, "maxMonthlySms", Number(e.target.value))}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#EDE2DF] bg-white text-xs font-semibold"
+                        className="w-full px-3 py-1.5 rounded-lg border border-line bg-surface text-xs font-semibold"
                       >
                         <option value={0}>بدون پیامک (۰ عدد)</option>
                         <option value={300}>۳۰۰ پیامک / ماه (+$3)</option>
@@ -1078,7 +1083,7 @@ export function SuperAdminConsole() {
 
                   {/* Extension Toggles */}
                   <div className="space-y-2">
-                    <div className="text-[11px] font-bold text-[#6E5A62]">
+                    <div className="text-[11px] font-bold text-muted">
                       اکستنشن‌های فعال برای این سالن:
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1089,17 +1094,19 @@ export function SuperAdminConsole() {
                             key={ext.key}
                             type="button"
                             onClick={() => toggleExtension(salon, ext.key)}
+                            aria-label={`${ext.title}: ${enabled ? "فعال" : "غیرفعال"}`}
+                            aria-pressed={enabled}
                             className={`p-3 rounded-2xl border text-right transition cursor-pointer flex items-center justify-between gap-3 ${
                               enabled
                                 ? "border-zinc-900 bg-[#2D111C] text-[#F3E6D8]"
-                                : "border-[#EDE2DF] bg-white text-[#4D363F] hover:border-[#C69C6D]"
+                                : "border-line bg-surface text-ink-2 hover:border-[#C69C6D]"
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-bold truncate">{ext.title}</div>
                               <div
                                 className={`text-[10px] mt-0.5 ${
-                                  enabled ? "text-[#E6D5DA]" : "text-[#9A858E]"
+                                  enabled ? "text-[#E6D5DA]" : "text-faint"
                                 }`}
                               >
                                 +${ext.monthlyPriceUsd} ({formatPrice(ext.monthlyPriceUsd * usdRate)}) / ماه
@@ -1107,10 +1114,10 @@ export function SuperAdminConsole() {
                             </div>
                             <span
                               className={`w-9 h-5 rounded-full p-0.5 transition shrink-0 flex items-center ${
-                                enabled ? "bg-emerald-500 justify-start" : "bg-[#EDE2DF] justify-end"
+                                enabled ? "bg-emerald-500 justify-start" : "bg-line justify-end"
                               }`}
                             >
-                              <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
+                              <span className="w-4 h-4 rounded-full bg-surface shadow-xs" />
                             </span>
                           </button>
                         );

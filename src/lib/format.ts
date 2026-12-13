@@ -126,8 +126,8 @@ export const STATUS_META: Record<
   },
   completed: {
     label: "انجام شد",
-    badgeClass: "bg-[#F8ECF0] text-[#6E5A62] border border-[#EDE2DF]",
-    dotClass: "bg-[#8B324F]",
+    badgeClass: "bg-blush text-muted border border-line",
+    dotClass: "bg-brand-fill",
   },
   cancelled: {
     label: "لغو شده",

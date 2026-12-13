@@ -25,7 +25,7 @@ export function SalonLogo({
       <img
         src={logoUrl}
         alt={name}
-        className={`${sizeClass} object-cover border border-[#EDE2DF] bg-white shrink-0 shadow-[0_6px_18px_-8px_rgba(38,19,27,0.18)]`}
+        className={`${sizeClass} object-cover border border-line bg-surface shrink-0 shadow-[0_6px_18px_-8px_rgba(38,19,27,0.18)]`}
       />
     );
   }

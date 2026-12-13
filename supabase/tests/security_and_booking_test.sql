@@ -208,7 +208,7 @@ select pg_temp.expect_error($$select * from public.client_error_reports$$, 'perm
 reset role;
 select pg_temp.as_user((select super_id from t_ids));
 select pg_temp.check((select count(*) from public.client_error_reports) = 1, 'super admin reads error reports');
-select pg_temp.check(public.salonyar_schema_version() = 6, 'schema version 6');
+select pg_temp.check(public.salonyar_schema_version() = 7, 'schema version 7');
 -- حذف سالن، حساب مدیرش را هم پاک می‌کند
 select public.admin_delete_salon((select salon_b from t_ids));
 reset role;
@@ -218,5 +218,12 @@ select pg_temp.check(not exists (select 1 from auth.users where email = '0912222
 select pg_temp.expect_error($$insert into public.appointments (salon_id, tracking_code, customer_name, customer_phone, staff_id, appt_date, appt_time, duration_minutes, status)
   select salon_id, 'X-1', 'x', '09120000000', staff_id, appt_date, appt_time + interval '10 minutes', 30, 'confirmed'
   from public.appointments where status = 'pending' limit 1$$, 'appointments_no_staff_overlap');
+
+-- ۹) ماه شمسی برای سهمیه (مایگریشن ۷)
+select pg_temp.check(public.jalali_month_start('2026-12-13') = '2026-11-22', 'jalali: azar 1405 starts 2026-11-22');
+select pg_temp.check(public.jalali_month_start('2025-03-21') = '2025-03-21', 'jalali: nowruz 1404');
+select pg_temp.check(public.jalali_month_start('2025-03-20') = '2025-02-19', 'jalali: esfand 1403');
+select pg_temp.check(public.jalali_month_start(date '2025-02-19' + 31) = '2025-03-21', 'jalali: leap esfand has 30 days');
+select pg_temp.check(public.jalali_month_start(date '2026-02-20' + 31) = '2026-03-21', 'jalali: normal esfand has 29 days');
 
 \echo ALL TESTS PASSED

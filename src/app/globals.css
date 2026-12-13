@@ -1,29 +1,85 @@
 @import "tailwindcss";
 
+/* Theme: light is the default; dark is applied by adding the class "dark" on <html>
+   (chosen automatically from the phone/computer setting, or by the theme button). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: "Vazirmatn Variable", "Vazirmatn", Tahoma, sans-serif;
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-mist: var(--mist);
+  --color-blush: var(--blush);
+  --color-blush-strong: var(--blush-strong);
+  --color-cream: var(--cream);
+  --color-brand: var(--brand);
+  --color-brand-fill: var(--brand-fill);
+  --color-gold-ink: var(--gold-ink);
 }
 
+/* Light theme (the original Silk & Velvet look) */
 :root {
-  --background: #fcf8f7;
-  --foreground: #26131b;
-  --muted-ink: #6e5a62;
+  color-scheme: light;
+  --ink: #26131b;
+  --ink-2: #3b242d;
+  --muted: #6e5a62;
+  --faint: #8a747e;
+  --line: #ede2df;
+  --canvas: #fcf8f7;
   --surface: #ffffff;
-  --border-silk: #ede2df;
-  --silk-blush: #f8ecf0;
-  --velvet-rose: #8b324f;
-  --velvet-plum: #2d111c;
-  --champagne-gold: #c69c6d;
-  --champagne-cream: #f3e6d8;
+  --mist: #faf3f0;
+  --blush: #f8ecf0;
+  --blush-strong: #f1dde4;
+  --cream: #f3e6d8;
+  --brand: #8b324f;
+  --brand-fill: #8b324f;
+  --gold-ink: #8b5e34;
+  --glow-1: rgba(248, 236, 240, 0.9);
+  --glow-2: rgba(243, 230, 216, 0.55);
+  --card-shadow: 0 10px 35px -15px rgba(38, 19, 27, 0.12);
+  --invalid-border: #be123c;
+  --invalid-bg: #fff1f2;
+  /* compatibility names used by older code */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+}
+
+/* Dark theme: «آلبالویی شب» (Cherry night) */
+.dark {
+  color-scheme: dark;
+  --ink: #f7e9ee;
+  --ink-2: #e6d0d9;
+  --muted: #c8adb8;
+  --faint: #a48c97;
+  --line: #45293a;
+  --canvas: #1c0f15;
+  --surface: #2a1820;
+  --mist: #23131a;
+  --blush: #3a1f2a;
+  --blush-strong: #4a2734;
+  --cream: #392a20;
+  --brand: #e07c9c;
+  --brand-fill: #b0466c;
+  --gold-ink: #ddb688;
+  --glow-1: rgba(212, 106, 140, 0.12);
+  --glow-2: rgba(198, 156, 109, 0.07);
+  --card-shadow: 0 10px 35px -15px rgba(0, 0, 0, 0.6);
+  --invalid-border: #fb7185;
+  --invalid-bg: #3a1520;
 }
 
 body {
-  background-color: var(--background);
+  background-color: var(--canvas);
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% -5%, rgba(248, 236, 240, 0.9), transparent 65%),
-    radial-gradient(ellipse 65% 45% at 88% 8%, rgba(243, 230, 216, 0.55), transparent 60%);
+    radial-gradient(ellipse 80% 50% at 15% -5%, var(--glow-1), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 8%, var(--glow-2), transparent 60%);
   background-attachment: fixed;
-  color: var(--foreground);
+  color: var(--ink);
   font-family: "Vazirmatn Variable", "Vazirmatn", Tahoma, sans-serif;
 }
 
@@ -38,9 +94,9 @@ body {
 
 /* Editorial Silk & Velvet Surface Utilities */
 .silk-card {
-  background-color: #ffffff;
-  border: 1px solid #ede2df;
-  box-shadow: 0 10px 35px -15px rgba(38, 19, 27, 0.12);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
 }
 
 .silk-ambient {
@@ -53,8 +109,8 @@ body {
 input:user-invalid,
 select:user-invalid,
 textarea:user-invalid {
-  border-color: #be123c;
-  background-color: #fff1f2;
+  border-color: var(--invalid-border);
+  background-color: var(--invalid-bg);
 }
 
 /* Accessible focus ring matching Silk & Velvet palette */
@@ -63,7 +119,7 @@ select:focus-visible,
 textarea:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #8b324f;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -79,6 +135,65 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* Salon brand colour used for small icons: lifted in the dark theme so a
+   very dark brand colour (e.g. black) stays visible. */
+.salon-accent-icon {
+  color: var(--salon-accent, var(--brand));
+}
+.dark .salon-accent-icon {
+  color: color-mix(in oklab, var(--salon-accent, var(--brand)) 45%, white);
+}
+
+/* In the dark theme, buttons painted with the salon's own colour get a thin
+   light edge so a black brand colour does not disappear into the background. */
+.dark button[style*="background-color"],
+.dark a[style*="background-color"] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+/* Status colours (pending / confirmed / cancelled badges, alerts) in the dark theme.
+   Unlayered rules win over Tailwind utilities. */
+.dark .bg-rose-50 { background-color: #3a1520; }
+.dark .bg-rose-100 { background-color: #4a1a28; }
+.dark .border-rose-200 { border-color: #6b2a3c; }
+.dark .border-rose-300 { border-color: #8a3550; }
+.dark .text-rose-600 { color: #fb7185; }
+.dark .text-rose-700 { color: #fda4af; }
+.dark .text-rose-800 { color: #fecdd3; }
+.dark .text-rose-900 { color: #ffe4e6; }
+.dark .bg-emerald-50 { background-color: #10291f; }
+.dark .bg-emerald-100 { background-color: #133426; }
+.dark .border-emerald-200 { border-color: #1f5a41; }
+.dark .text-emerald-600 { color: #34d399; }
+.dark .text-emerald-700 { color: #6ee7b7; }
+.dark .text-emerald-800 { color: #a7f3d0; }
+.dark .bg-amber-50 { background-color: #33240f; }
+.dark .bg-amber-100 { background-color: #3d2b10; }
+.dark .border-amber-200 { border-color: #6b4c1a; }
+.dark .text-amber-700 { color: #fcd34d; }
+.dark .text-amber-800 { color: #fde68a; }
+.dark .text-amber-900 { color: #fef3c7; }
+.dark .text-\[\#C69C6D\] { color: #d9b48a; }
+
+/* ---------------------------------------------------------------------------
+   Readable text sizes. The original design used 10–12px text in many places,
+   which is too small to read on a phone. Unlayered rules win over Tailwind.
+   --------------------------------------------------------------------------- */
+.text-\[10px\] { font-size: 11px; }
+
+@media (max-width: 639px) {
+  .text-\[10px\] { font-size: 12px; }
+  .text-\[11px\] { font-size: 12.5px; }
+  .text-xs { font-size: 13.5px; }
+  .text-sm { font-size: 15px; }
+  /* iPhone zooms into any form field smaller than 16px; keep fields at 16px */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -86,5 +201,23 @@ dialog::backdrop {
   body {
     background: #ffffff !important;
     background-image: none !important;
+  }
+  /* always print with light colours, even when the screen is dark */
+  .dark {
+    color-scheme: light;
+    --ink: #26131b;
+    --ink-2: #3b242d;
+    --muted: #6e5a62;
+    --faint: #8a747e;
+    --line: #ede2df;
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --mist: #faf3f0;
+    --blush: #f8ecf0;
+    --blush-strong: #f1dde4;
+    --cream: #f3e6d8;
+    --brand: #8b324f;
+    --brand-fill: #8b324f;
+    --gold-ink: #8b5e34;
   }
 }

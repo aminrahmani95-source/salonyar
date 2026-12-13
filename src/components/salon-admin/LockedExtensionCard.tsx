@@ -14,21 +14,21 @@ export function LockedExtensionCard({ extensionKey }: LockedExtensionCardProps) 
   const meta = EXTENSION_CATALOG.find((e) => e.key === extensionKey);
 
   return (
-    <div className="bg-white rounded-3xl p-8 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] text-center max-w-lg mx-auto space-y-4">
-      <div className="w-13 h-13 rounded-2xl bg-[#F8ECF0] border border-[#EDE2DF] text-[#8B324F] flex items-center justify-center mx-auto">
+    <div className="bg-surface rounded-3xl p-8 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] text-center max-w-lg mx-auto space-y-4">
+      <div className="w-13 h-13 rounded-2xl bg-blush border border-line text-brand flex items-center justify-center mx-auto">
         <Lock className="w-5 h-5" />
       </div>
       <div className="space-y-1.5">
-        <h3 className="text-base font-extrabold text-[#26131B]">
+        <h3 className="text-base font-extrabold text-ink">
           اکستنشن «{meta?.title || extensionKey}» غیرفعال است
         </h3>
-        <p className="text-xs text-[#6E5A62] leading-relaxed">
+        <p className="text-xs text-muted leading-relaxed">
           {meta?.description}. برای استفاده از این قابلیت، باید از طریق سیستم مادر (پشتیبانی)
           این اکستنشن برای سالن شما فعال شود. برای ارتقا با پشتیبانی تماس بگیرید.
         </p>
       </div>
       {meta && (
-        <div className="inline-block px-4 py-1.5 rounded-full bg-[#FCF8F7] border border-[#EDE2DF] text-xs font-bold text-[#26131B]">
+        <div className="inline-block px-4 py-1.5 rounded-full bg-canvas border border-line text-xs font-bold text-ink">
           تعرفه افزونه: {formatPrice(meta.monthlyPrice)} / ماه
         </div>
       )}

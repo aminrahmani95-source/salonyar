@@ -23,6 +23,7 @@ import {
 import { formatPrice, isValidIranPhone } from "@/lib/format";
 import { ExtensionKey, PlanId, PurchaseOrder, SalonExtensions } from "@/lib/types";
 import { errorMessage, getBackend } from "@/lib/backend";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -160,29 +161,32 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#FCF8F7] text-[#26131B] pb-16">
-      <header className="bg-white/85 backdrop-blur-md border-b border-[#EDE2DF] sticky top-0 z-20">
+    <div className="min-h-dvh bg-canvas text-ink pb-16">
+      <header className="bg-surface/85 backdrop-blur-md border-b border-line sticky top-0 z-20">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2D111C] to-[#8B324F] text-[#F3E6D8] flex items-center justify-center shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-black text-[#26131B]">
+              <h1 className="text-base sm:text-lg font-black text-ink">
                 ثبت سفارش و پرداخت اشتراک
               </h1>
-              <p className="text-xs text-[#6E5A62] mt-0.5">
+              <p className="hidden sm:block text-xs text-muted mt-0.5">
                 پس از واریز وجه و ثبت شماره پیگیری تراکنش، سالن شما تایید و فعال می‌شود
               </p>
             </div>
           </div>
-          <Link
-            href="/plans"
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EDE2DF] bg-white hover:bg-[#F8ECF0]/60 text-xs font-bold text-[#26131B] shrink-0 transition"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-            <span>بازگشت به پلن‌ها</span>
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <Link
+              href="/plans"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-blush/60 text-xs font-bold text-ink shrink-0 transition"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+              <span>بازگشت به پلن‌ها</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -191,7 +195,7 @@ function CheckoutContent() {
         <div
           role="tablist"
           aria-label="ثبت یا پیگیری سفارش"
-          className="inline-flex gap-2 bg-white p-1.5 rounded-2xl border border-[#EDE2DF] shadow-[0_6px_20px_-12px_rgba(38,19,27,0.12)]"
+          className="inline-flex gap-2 bg-surface p-1.5 rounded-2xl border border-line shadow-[0_6px_20px_-12px_rgba(38,19,27,0.12)]"
         >
           <button
             type="button"
@@ -201,7 +205,7 @@ function CheckoutContent() {
             className={`relative px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               tab === "order"
                 ? "bg-[#2D111C] text-[#F3E6D8] after:content-[''] after:absolute after:inset-x-3 after:bottom-1 after:h-[2px] after:rounded-full after:bg-[#C69C6D]"
-                : "text-[#6E5A62] hover:text-[#26131B]"
+                : "text-muted hover:text-ink"
             }`}
           >
             ثبت سفارش جدید
@@ -214,7 +218,7 @@ function CheckoutContent() {
             className={`relative px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               tab === "track"
                 ? "bg-[#2D111C] text-[#F3E6D8] after:content-[''] after:absolute after:inset-x-3 after:bottom-1 after:h-[2px] after:rounded-full after:bg-[#C69C6D]"
-                : "text-[#6E5A62] hover:text-[#26131B]"
+                : "text-muted hover:text-ink"
             }`}
           >
             پیگیری وضعیت سفارش
@@ -222,12 +226,12 @@ function CheckoutContent() {
         </div>
 
         {tab === "track" ? (
-          <div className="bg-white rounded-3xl p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+          <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
             <div>
-              <h2 className="text-sm font-extrabold text-[#26131B]">
+              <h2 className="text-sm font-extrabold text-ink">
                 پیگیری وضعیت پرداخت و فعال‌سازی سالن
               </h2>
-              <p className="text-xs text-[#6E5A62] mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 کد سفارش و شماره موبایلی را که هنگام خرید وارد کردید بنویسید.
               </p>
             </div>
@@ -236,7 +240,7 @@ function CheckoutContent() {
                 <label htmlFor={trackId} className="sr-only">
                   کد رهگیری سفارش یا شماره موبایل
                 </label>
-                <Search className="w-4 h-4 text-[#9A858D] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id={trackId}
                   type="text"
@@ -244,7 +248,7 @@ function CheckoutContent() {
                   onChange={(e) => setTrackQuery(e.target.value)}
                   dir="ltr"
                   placeholder="کد سفارش، مثل ORD-123456"
-                  className="w-full pr-10 pl-3.5 py-3 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/60 text-base text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                  className="w-full pr-10 pl-3.5 py-3 rounded-xl border border-line bg-canvas/60 text-base text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
                 />
               </div>
               <label htmlFor={trackPhoneId} className="sr-only">
@@ -258,7 +262,7 @@ function CheckoutContent() {
                 value={trackPhone}
                 onChange={(e) => setTrackPhone(e.target.value)}
                 placeholder="شماره موبایل 0912..."
-                className="w-full px-3.5 py-3 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/60 text-base text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                className="w-full px-3.5 py-3 rounded-xl border border-line bg-canvas/60 text-base text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
               />
               <button
                 type="submit"
@@ -277,17 +281,17 @@ function CheckoutContent() {
             {trackResults !== null && (
               <div className="space-y-3">
                 {trackResults.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-[#6E5A62] bg-[#FCF8F7] rounded-2xl border border-[#EDE2DF]">
+                  <div className="text-center py-8 text-xs text-muted bg-canvas rounded-2xl border border-line">
                     سفارشی با این مشخصات پیدا نشد.
                   </div>
                 ) : (
                   trackResults.map((ord) => (
                     <div
                       key={ord.id}
-                      className="p-4 rounded-2xl border border-[#EDE2DF] bg-[#FCF8F7]/70 space-y-2.5"
+                      className="p-4 rounded-2xl border border-line bg-canvas/70 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="font-extrabold text-sm text-[#26131B]">{ord.salonName}</div>
+                        <div className="font-extrabold text-sm text-ink">{ord.salonName}</div>
                         <span
                           className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
                             ord.status === "approved"
@@ -313,9 +317,9 @@ function CheckoutContent() {
                           </span>
                         </span>
                       </div>
-                      <div className="text-xs text-[#6E5A62]">
-                        کد سفارش: <strong dir="ltr" className="text-[#26131B]">{ord.orderCode}</strong> • مبلغ:{" "}
-                        <strong className="text-[#26131B]">{formatPrice(ord.amountToman)}</strong> • پیگیری بانکی:{" "}
+                      <div className="text-xs text-muted">
+                        کد سفارش: <strong dir="ltr" className="text-ink">{ord.orderCode}</strong> • مبلغ:{" "}
+                        <strong className="text-ink">{formatPrice(ord.amountToman)}</strong> • پیگیری بانکی:{" "}
                         <span dir="ltr">{ord.paymentRef}</span>
                       </div>
                       {ord.status === "approved" && (
@@ -333,23 +337,23 @@ function CheckoutContent() {
             )}
           </div>
         ) : submittedOrder ? (
-          <div className="bg-white rounded-3xl p-7 sm:p-8 border border-[#EDE2DF] shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center space-y-5">
-            <div className="w-16 h-16 rounded-2xl bg-[#F3E6D8]/70 border border-[#E5CFB6] text-[#8B5E34] flex items-center justify-center mx-auto">
+          <div className="bg-surface rounded-3xl p-7 sm:p-8 border border-line shadow-[0_14px_40px_-16px_rgba(38,19,27,0.14)] text-center space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-cream/70 border border-line text-gold-ink flex items-center justify-center mx-auto">
               <Clock className="w-8 h-8" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-lg font-black text-[#26131B]">
+              <h2 className="text-lg font-black text-ink">
                 سفارش شما ثبت شد و در انتظار تایید پرداخت است
               </h2>
-              <p className="text-xs text-[#6E5A62] leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 به‌محض بررسی و تایید فیش واریزی، سالن «{submittedOrder.salonName}» فعال می‌شود و رمز ورود
                 پنل مدیریت از طرف پشتیبانی به شماره‌ی {submittedOrder.ownerPhone} اعلام می‌شود. کد سفارش را
                 نگه دارید.
               </p>
             </div>
-            <div className="bg-[#FCF8F7] rounded-2xl px-6 py-4 border border-[#EDE2DF] inline-block">
-              <div className="text-[11px] text-[#6E5A62]">کد رهگیری سفارش شما</div>
-              <div className="text-xl font-black text-[#8B324F] mt-1 tracking-wider" dir="ltr">
+            <div className="bg-canvas rounded-2xl px-6 py-4 border border-line inline-block">
+              <div className="text-[11px] text-muted">کد رهگیری سفارش شما</div>
+              <div className="text-xl font-black text-brand mt-1 tracking-wider" dir="ltr">
                 {submittedOrder.orderCode}
               </div>
             </div>
@@ -367,7 +371,7 @@ function CheckoutContent() {
               </button>
               <Link
                 href="/"
-                className="px-5 py-2.5 rounded-xl border border-[#EDE2DF] hover:bg-[#FCF8F7] text-xs font-bold text-[#6E5A62]"
+                className="px-5 py-2.5 rounded-xl border border-line hover:bg-canvas text-xs font-bold text-muted"
               >
                 بازگشت به صفحه اصلی
               </Link>
@@ -376,11 +380,11 @@ function CheckoutContent() {
         ) : (
           <form onSubmit={handleSubmitOrder} className="space-y-5">
             {/* Plan Selector + Luxury Velvet-Rose & Gold Bank Card */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+            <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs text-[#6E5A62]">پلن انتخابی شما</div>
-                  <div className="text-base font-black text-[#26131B] mt-0.5">
+                  <div className="text-xs text-muted">پلن انتخابی شما</div>
+                  <div className="text-base font-black text-ink mt-0.5">
                     {orderSummary.title}
                   </div>
                 </div>
@@ -393,7 +397,7 @@ function CheckoutContent() {
                       id={planSelectId}
                       value={planId}
                       onChange={(e) => setPlanId(e.target.value as PlanId)}
-                      className="px-3.5 py-2 rounded-xl border border-[#EDE2DF] text-xs font-bold bg-[#FCF8F7] text-[#26131B] focus:outline-none focus:border-[#8B324F]"
+                      className="px-3.5 py-2 rounded-xl border border-line text-xs font-bold bg-canvas text-ink focus:outline-none focus:border-brand"
                     >
                       {PLAN_PRESETS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -416,7 +420,7 @@ function CheckoutContent() {
                     {/* Gold EMV Chip */}
                     <span
                       aria-hidden="true"
-                      className="w-9 h-7 rounded-lg bg-gradient-to-br from-[#F3E6D8] via-[#C69C6D] to-[#9A7248] border border-white/30 shadow-inner inline-block"
+                      className="w-9 h-7 rounded-lg bg-gradient-to-br from-cream via-[#C69C6D] to-[#9A7248] border border-white/30 shadow-inner inline-block"
                     />
                     <span className="text-xs text-[#F3E6D8] font-semibold flex items-center gap-1.5">
                       <CreditCard className="w-3.5 h-3.5 text-[#C69C6D]" />
@@ -447,7 +451,7 @@ function CheckoutContent() {
                       setCopiedCard(true);
                       setTimeout(() => setCopiedCard(false), 2000);
                     }}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3E6D8]/15 hover:bg-[#F3E6D8]/25 border border-[#C69C6D]/40 text-[#F3E6D8] text-xs font-bold cursor-pointer self-start transition"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream/15 hover:bg-cream/25 border border-[#C69C6D]/40 text-[#F3E6D8] text-xs font-bold cursor-pointer self-start transition"
                   >
                     {copiedCard ? (
                       <Check className="w-3.5 h-3.5 text-emerald-300" />
@@ -461,14 +465,14 @@ function CheckoutContent() {
             </div>
 
             {/* Salon Details + Payment Verification Fields */}
-            <div className="bg-white rounded-3xl p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
-              <h2 className="text-sm font-extrabold text-[#26131B]">
+            <div className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-5">
+              <h2 className="text-sm font-extrabold text-ink">
                 اطلاعات سالن و تایید واریز وجه
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor={salonNameId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+                  <label htmlFor={salonNameId} className="block text-xs font-bold text-ink mb-1.5">
                     نام سالن زیبایی *
                   </label>
                   <input
@@ -479,11 +483,11 @@ function CheckoutContent() {
                     value={salonName}
                     onChange={(e) => setSalonName(e.target.value)}
                     placeholder="مثلاً: استودیو زیبایی یاس"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-xs text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-xs text-ink focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label htmlFor={salonSlugId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+                  <label htmlFor={salonSlugId} className="block text-xs font-bold text-ink mb-1.5">
                     آدرس انگلیسی سالن (Slug) *
                   </label>
                   <input
@@ -495,11 +499,11 @@ function CheckoutContent() {
                     value={salonSlug}
                     onChange={(e) => setSalonSlug(e.target.value)}
                     placeholder="yas-beauty"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-xs text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-xs text-ink focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label htmlFor={ownerPhoneId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+                  <label htmlFor={ownerPhoneId} className="block text-xs font-bold text-ink mb-1.5">
                     شماره موبایل مدیر *
                   </label>
                   <input
@@ -513,11 +517,11 @@ function CheckoutContent() {
                     value={ownerPhone}
                     onChange={(e) => setOwnerPhone(e.target.value)}
                     placeholder="09123456789"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-xs text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-xs text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label htmlFor={paymentRefId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+                  <label htmlFor={paymentRefId} className="block text-xs font-bold text-ink mb-1.5">
                     شماره پیگیری تراکنش / فیش واریزی *
                   </label>
                   <input
@@ -528,11 +532,11 @@ function CheckoutContent() {
                     value={paymentRef}
                     onChange={(e) => setPaymentRef(e.target.value)}
                     placeholder="شماره ارجاع یا پیگیری بانکی"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-xs text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-xs text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label htmlFor={cardLast4Id} className="block text-xs font-bold text-[#26131B] mb-1.5">
+                  <label htmlFor={cardLast4Id} className="block text-xs font-bold text-ink mb-1.5">
                     ۴ رقم آخر کارت واریزکننده (اختیاری)
                   </label>
                   <input
@@ -544,13 +548,13 @@ function CheckoutContent() {
                     value={payerCardLast4}
                     onChange={(e) => setPayerCardLast4(e.target.value)}
                     placeholder="مثلاً 8910"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-xs text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-xs text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div>
-                <div className="block text-xs font-bold text-[#26131B] mb-2">رنگ برند سالن</div>
+                <div className="block text-xs font-bold text-ink mb-2">رنگ برند سالن</div>
                 <div className="flex flex-wrap gap-2.5">
                   {BRAND_ACCENTS.map((c) => (
                     <button
@@ -563,7 +567,7 @@ function CheckoutContent() {
                       style={{ backgroundColor: c.hex }}
                       className={`w-8 h-8 rounded-full cursor-pointer transition ${
                         accentColor === c.hex
-                          ? "ring-2 ring-offset-2 ring-[#8B324F] scale-110"
+                          ? "ring-2 ring-offset-2 ring-brand scale-110"
                           : "hover:scale-105"
                       }`}
                     />
@@ -599,7 +603,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-dvh flex items-center justify-center bg-[#FCF8F7] text-xs text-[#6E5A62]">
+        <div className="min-h-dvh flex items-center justify-center bg-canvas text-xs text-muted">
           در حال بارگذاری...
         </div>
       }

@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import { ClientBootstrap } from "@/components/shared/ClientBootstrap";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -29,8 +30,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl">
-      <body className="font-sans bg-[#FCF8F7] text-[#26131B] antialiased selection:bg-[#8B324F] selection:text-white">
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
+      <head>
+        {/* تم روشن/تیره را قبل از نمایش صفحه اعمال می‌کند (بدون چشمک سفید) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className="font-sans bg-canvas text-ink antialiased selection:bg-brand-fill selection:text-white">
         <ClientBootstrap />
         {children}
       </body>

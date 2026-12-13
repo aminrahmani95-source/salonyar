@@ -27,7 +27,7 @@ export default function SalonAdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-dvh flex items-center justify-center bg-[#FCF8F7] text-sm text-[#9A858E]">
+        <div className="min-h-dvh flex items-center justify-center bg-canvas text-sm text-faint">
           در حال بارگذاری...
         </div>
       }

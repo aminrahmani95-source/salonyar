@@ -14,7 +14,7 @@ function SalonPublicContent() {
   const [demoBackend] = useState(() => (isDemo ? createDemoBackend(false) : undefined));
   if (!slug) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#FCF8F7] px-6 text-center text-base text-[#26131B]">
+      <div className="min-h-dvh flex items-center justify-center bg-canvas px-6 text-center text-base text-ink">
         آدرس سالن کامل نیست. لینک یا QR کدی را که سالن به شما داده دوباره باز کنید.
       </div>
     );
@@ -26,7 +26,7 @@ export default function SalonPublicPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-dvh flex items-center justify-center bg-[#FCF8F7] text-sm text-[#9A858E]">
+        <div className="min-h-dvh flex items-center justify-center bg-canvas text-sm text-faint">
           در حال بارگذاری...
         </div>
       }

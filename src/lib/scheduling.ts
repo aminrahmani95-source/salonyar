@@ -1,4 +1,5 @@
 import { getDayOfWeekFromIso } from "./format";
+import { jalaliMonthKey, todayIsoLocal } from "./jalali";
 import { Appointment, Salon, Service, Staff } from "./types";
 
 export function timeToMinutes(time: string): number {
@@ -174,20 +175,22 @@ export function buildDaySlotsForService(params: {
   return slots;
 }
 
+/** کلید ماه شمسیِ امروز، مثلاً "1405-09". سهمیه‌ی ماهانه بر اساس ماه شمسی شمرده می‌شود. */
 export function getCurrentMonthPrefix(now: Date = new Date()): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return jalaliMonthKey(todayIsoLocal(now));
 }
 
 export function getMonthlyBookingCount(
   salonId: string,
   appointments: Appointment[],
-  monthPrefix: string = getCurrentMonthPrefix()
+  /** ماه شمسی به شکل "1405-09" (از jalaliMonthKey) */
+  jalaliMonth: string = getCurrentMonthPrefix()
 ): number {
   return appointments.filter(
     (a) =>
       a.salonId === salonId &&
       a.status !== "cancelled" &&
-      a.date.startsWith(monthPrefix)
+      jalaliMonthKey(a.date) === jalaliMonth
   ).length;
 }
 

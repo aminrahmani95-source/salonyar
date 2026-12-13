@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -64,6 +64,9 @@ import { LockedExtensionCard } from "./LockedExtensionCard";
 import { QrPosterCard } from "./QrPosterCard";
 import { SalonBrandingSettings } from "./SalonBrandingSettings";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { jalaliMonthKey } from "@/lib/jalali";
+import { JalaliDatePicker } from "@/components/shared/JalaliDatePicker";
 
 type Tab =
   | "notebook"
@@ -213,9 +216,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   }, [backend, outbox, loadAll, pushToast]);
 
   const usage = useMemo(() => {
-    const monthPrefix = todayIso.slice(0, 7);
+    const monthKey = jalaliMonthKey(todayIso); // ماه شمسی جاری
     return {
-      usedThisMonth: salon ? getMonthlyBookingCount(salon.id, appointments, monthPrefix) : 0,
+      usedThisMonth: salon ? getMonthlyBookingCount(salon.id, appointments, monthKey) : 0,
       maxMonthlyBookings: salon?.quota.maxMonthlyBookings ?? 0,
       staffCount: staff.filter((s) => s.active).length,
       maxStaff: salon?.quota.maxStaff ?? 0,
@@ -263,7 +266,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
   const filteredAppointments = useMemo(() => {
     const q = toEnglishDigits(aptSearch).trim().toLowerCase();
-    return appointments.filter((a) => {
+    // ترتیب: اول امروز و نوبت‌های آینده (نزدیک‌ترین بالا)، بعد نوبت‌های گذشته (تازه‌ترین بالا)
+    const key = (a: Appointment) => `${a.date} ${a.time}`;
+    const upcoming = appointments.filter((a) => a.date >= todayIso).sort((x, y) => key(x).localeCompare(key(y)));
+    const past = appointments.filter((a) => a.date < todayIso).sort((x, y) => key(y).localeCompare(key(x)));
+    return [...upcoming, ...past].filter((a) => {
       if (onlyToday && a.date !== todayIso) return false;
       if (statusFilter !== "all" && a.status !== statusFilter) return false;
       if (!q) return true;
@@ -514,15 +521,15 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
   if (loadError && !salon) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-[#FCF8F7] px-6 text-center">
-        <p className="text-base font-bold text-[#26131B]">{loadError}</p>
+      <div className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+        <p className="text-base font-bold text-ink">{loadError}</p>
         <button
           type="button"
           onClick={() => {
             setLoading(true);
             void loadAll();
           }}
-          className="px-5 py-3 rounded-2xl bg-[#8B324F] text-white text-sm font-bold cursor-pointer"
+          className="px-5 py-3 rounded-2xl bg-brand-fill text-white text-sm font-bold cursor-pointer"
         >
           تلاش دوباره
         </button>
@@ -532,8 +539,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
   if (loading || !salon) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FCF8F7]">
-        <span className="text-xs text-[#9A858E]">در حال بارگذاری دفتر سالن...</span>
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
+        <span className="text-xs text-faint">در حال بارگذاری دفتر سالن...</span>
       </div>
     );
   }
@@ -545,9 +552,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   const quotaReached = maxBookings > 0 && usage.usedThisMonth >= maxBookings;
 
   return (
-    <div className="min-h-dvh bg-[#FCF8F7] pb-16">
+    <div className="min-h-dvh bg-canvas pb-16">
       {/* Minimalist Branded Header */}
-      <header className="bg-white border-b border-[#EDE2DF] no-print">
+      <header className="bg-surface border-b border-line no-print">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <SalonLogo
@@ -558,14 +565,14 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-extrabold text-[#26131B]">{salon.name}</h1>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8ECF0] text-[#6E5A62]">
+                <h1 className="text-sm sm:text-base font-extrabold text-ink">{salon.name}</h1>
+                <span className="hidden sm:inline text-[10px] font-bold px-2 py-0.5 rounded-full bg-blush text-muted">
                   دفتر نوبت دیجیتال
                 </span>
               </div>
-              <p className="text-[11px] text-[#6E5A62] mt-0.5">
+              <p className="text-[11px] text-muted mt-0.5">
                 مصرف سرور این ماه:{" "}
-                <strong className={quotaReached ? "text-rose-600" : "text-[#26131B]"}>
+                <strong className={quotaReached ? "text-rose-600" : "text-ink"}>
                   {toPersianDigits(usage.usedThisMonth)} از{" "}
                   {maxBookings === 0 ? "نامحدود" : toPersianDigits(maxBookings)}
                 </strong>{" "}
@@ -575,10 +582,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {salon.extensions.online_booking && (
               <Link
                 href={salonPublicHref(salon.slug)}
-                className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl border border-[#EDE2DF] hover:bg-[#FAF3F0] text-[#3B242D] transition"
+                className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl border border-line hover:bg-mist text-ink-2 transition"
               >
                 <span className="hidden sm:inline">صفحه رزرو مشتری</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -594,7 +602,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </Link>
                 <Link
                   href="/"
-                  className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl bg-[#F8ECF0] hover:bg-[#F1DDE4] text-[#3B242D] transition"
+                  className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl bg-blush hover:bg-blush-strong text-ink-2 transition"
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                   <span>بازگشت</span>
@@ -605,7 +613,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 {viewerIsSuperAdmin && (
                   <Link
                     href="/super-admin/"
-                    className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl bg-[#F8ECF0] hover:bg-[#F1DDE4] text-[#3B242D] transition"
+                    className="flex items-center gap-1 text-xs font-bold px-3 py-2 rounded-xl bg-blush hover:bg-blush-strong text-ink-2 transition"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">سیستم مادر</span>
@@ -614,7 +622,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 <button
                   type="button"
                   onClick={downloadBackup}
-                  className="p-2 rounded-xl border border-[#EDE2DF] text-[#6E5A62] hover:text-[#26131B] cursor-pointer"
+                  className="p-2 rounded-xl border border-line text-muted hover:text-ink cursor-pointer"
                   title="دانلود فایل پشتیبان اطلاعات سالن"
                   aria-label="دانلود فایل پشتیبان"
                 >
@@ -623,7 +631,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-2 rounded-xl border border-[#EDE2DF] text-[#6E5A62] hover:text-[#26131B] cursor-pointer"
+                  className="p-2 rounded-xl border border-line text-muted hover:text-ink cursor-pointer"
                   title="خروج"
                   aria-label="خروج"
                 >
@@ -649,7 +657,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             </div>
             <Link
               href="/plans"
-              className="px-4 py-2 rounded-xl bg-[#F3E6D8] hover:bg-white text-[#2D111C] text-xs font-extrabold shrink-0 text-center transition"
+              className="px-4 py-2 rounded-xl bg-cream hover:bg-surface text-ink text-xs font-extrabold shrink-0 text-center transition"
             >
               انتخاب پلن و فعال‌سازی واقعی
             </Link>
@@ -657,17 +665,17 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
         )}
         {/* Quota Alert Bar */}
         {maxBookings > 0 && (
-          <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-[#EDE2DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
             <div className="flex-1 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#4D363F]">
+                <span className="font-bold text-ink-2">
                   سهمیه سرور ماهانه ({toPersianDigits(quotaPct)}٪ مصرف شده)
                 </span>
-                <span className="text-[#6E5A62]">
+                <span className="text-muted">
                   {toPersianDigits(usage.usedThisMonth)} / {toPersianDigits(maxBookings)} نوبت
                 </span>
               </div>
-              <div className="h-1.5 bg-[#F8ECF0] rounded-full overflow-hidden">
+              <div className="h-1.5 bg-blush rounded-full overflow-hidden">
                 <div
                   style={{ width: `${quotaPct}%`, backgroundColor: quotaReached ? "#E11D48" : accent }}
                   className="h-full rounded-full transition-all"
@@ -737,7 +745,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
                   active
                     ? "text-white shadow-xs"
-                    : "bg-white text-[#6E5A62] border-[#EDE2DF] hover:border-[#C69C6D]"
+                    : "bg-surface text-muted border-line hover:border-[#C69C6D]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -746,7 +754,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 {"badge" in item && item.badge ? (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                      active ? "bg-white text-[#26131B]" : "bg-amber-100 text-amber-900"
+                      active ? "bg-surface text-ink" : "bg-amber-100 text-amber-900"
                     }`}
                   >
                     {toPersianDigits(item.badge)}
@@ -762,21 +770,21 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
           <div className="space-y-4">
             {/* Compact Operational Summary Strip */}
             <div className="grid grid-cols-3 gap-2.5">
-              <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-[#EDE2DF]">
-                <div className="text-[11px] text-[#6E5A62]">نوبت‌های امروز</div>
-                <div className="text-lg font-black text-[#26131B] mt-0.5">
+              <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line">
+                <div className="text-[11px] text-muted">نوبت‌های امروز</div>
+                <div className="text-lg font-black text-ink mt-0.5">
                   {toPersianDigits(notebookStats.todayApts)}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-[#EDE2DF]">
-                <div className="text-[11px] text-[#6E5A62]">در انتظار تایید</div>
+              <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line">
+                <div className="text-[11px] text-muted">در انتظار تایید</div>
                 <div className="text-lg font-black text-amber-700 mt-0.5">
                   {toPersianDigits(notebookStats.pendingApts)}
                 </div>
               </div>
-              <div className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-[#EDE2DF]">
-                <div className="text-[11px] text-[#6E5A62]">ارزش نوبت‌های فعال</div>
-                <div className="text-sm sm:text-base font-black text-emerald-700 mt-1 truncate">
+              <div className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-3.5 border border-line">
+                <div className="text-[11px] text-muted">ارزش نوبت‌های فعال</div>
+                <div className="text-sm sm:text-base font-black text-emerald-700 mt-1 leading-tight">
                   {formatPrice(notebookStats.activeRevenue)}
                 </div>
               </div>
@@ -784,13 +792,13 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 text-[#9A858E] absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={aptSearch}
                   onChange={(e) => setAptSearch(e.target.value)}
                   placeholder="جستجو نام، موبایل یا کد پیگیری..."
-                  className="w-full pr-10 pl-3.5 py-2.5 rounded-2xl border border-[#EDE2DF] bg-white text-xs focus:outline-none focus:border-[#8B324F]"
+                  className="w-full pr-10 pl-3.5 py-2.5 rounded-2xl border border-line bg-surface text-xs focus:outline-none focus:border-brand"
                 />
               </div>
 
@@ -810,52 +818,52 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             {showAddBooking && (
               <form
                 onSubmit={addNotebookAppointment}
-                className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-[#DFCFCB] shadow-xs space-y-4"
+                className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line shadow-xs space-y-4"
               >
-                <div className="text-sm font-extrabold text-[#26131B]">
+                <div className="text-sm font-extrabold text-ink">
                   ثبت نوبت جدید در دفتر سالن
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6E5A62] mb-1">
+                    <label htmlFor="nb-825" className="block text-[11px] font-bold text-muted mb-1">
                       نام مشتری *
                     </label>
-                    <input
+                    <input id="nb-825"
                       type="text"
                       required
                       value={nbName}
                       onChange={(e) => setNbName(e.target.value)}
                       placeholder="مثلاً: سحر محمدی"
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6E5A62] mb-1">
+                    <label htmlFor="nb-838" className="block text-[11px] font-bold text-muted mb-1">
                       شماره موبایل *
                     </label>
-                    <input
+                    <input id="nb-838"
                       type="tel"
                       required
                       dir="ltr"
                       value={nbPhone}
                       onChange={(e) => setNbPhone(e.target.value)}
                       placeholder="09123456789"
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs text-right"
+                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs text-right"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6E5A62] mb-1">
+                    <label htmlFor="nb-852" className="block text-[11px] font-bold text-muted mb-1">
                       انتخاب خدمت *
                     </label>
-                    <select
+                    <select id="nb-852"
                       value={nbServiceId}
                       onChange={(e) => {
                         setNbServiceId(e.target.value);
                         setNbStaffId("any");
                         setNbTime("");
                       }}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-white"
+                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
                     >
                       {services
                         .filter((s) => s.active)
@@ -868,16 +876,16 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6E5A62] mb-1">
+                    <label htmlFor="nb-875" className="block text-[11px] font-bold text-muted mb-1">
                       متخصص (فقط متخصصین این خدمت)
                     </label>
-                    <select
+                    <select id="nb-875"
                       value={nbStaffId}
                       onChange={(e) => {
                         setNbStaffId(e.target.value);
                         setNbTime("");
                       }}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-white"
+                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
                     >
                       <option value="any">اولین متخصص آزاد</option>
                       {eligibleNbStaff.map((st) => (
@@ -888,32 +896,26 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-[#6E5A62] mb-1">
-                      تاریخ *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      min={todayIso}
-                      value={nbDate}
-                      onChange={(e) => {
-                        setNbDate(e.target.value);
-                        setNbTime("");
-                      }}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
-                    />
-                  </div>
+                  <JalaliDatePicker
+                    label="تاریخ"
+                    required
+                    min={todayIso}
+                    value={nbDate}
+                    onChange={(iso) => {
+                      setNbDate(iso);
+                      setNbTime("");
+                    }}
+                  />
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6E5A62] mb-1">
+                    <label htmlFor="nb-907" className="block text-[11px] font-bold text-muted mb-1">
                       ساعت آزاد *
                     </label>
-                    <select
+                    <select id="nb-907"
                       required
                       value={nbTime}
                       onChange={(e) => setNbTime(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-white"
+                      className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-surface"
                     >
                       <option value="">انتخاب ساعت...</option>
                       {availableNbSlots.map((slot) => (
@@ -930,7 +932,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   value={nbNotes}
                   onChange={(e) => setNbNotes(e.target.value)}
                   placeholder="یادداشت (اختیاری)..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line text-xs"
                 />
 
                 {nbError && (
@@ -956,12 +958,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
                   onlyToday
                     ? "text-white"
-                    : "bg-white text-[#4D363F] border-[#EDE2DF] hover:border-[#C69C6D]"
+                    : "bg-surface text-ink-2 border-line hover:border-[#C69C6D]"
                 }`}
               >
                 فقط امروز
               </button>
-              <span className="h-4 w-px bg-[#EDE2DF] mx-0.5" />
+              <span className="h-4 w-px bg-line mx-0.5" />
               {(
                 [
                   { id: "all", label: "همه" },
@@ -978,7 +980,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                     statusFilter === pill.id
                       ? "bg-[#2D111C] text-[#F3E6D8]"
-                      : "bg-white text-[#6E5A62] border border-[#EDE2DF] hover:border-[#C69C6D]"
+                      : "bg-surface text-muted border border-line hover:border-[#C69C6D]"
                   }`}
                 >
                   {pill.label}
@@ -988,23 +990,27 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
             {/* Appointments List */}
             {filteredAppointments.length === 0 ? (
-              <div className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-[#9A858E] text-xs border border-[#EDE2DF]">
+              <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-10 text-center text-faint text-xs border border-line">
                 نوبتی ثبت نشده است.
               </div>
             ) : (
               <div className="space-y-2.5">
-                {filteredAppointments.map((apt) => {
+                {filteredAppointments.map((apt, i) => {
                   const srv = services.find((s) => s.id === apt.serviceId);
                   const stf = staff.find((s) => s.id === apt.staffId);
                   const meta = STATUS_META[apt.status];
+                  const firstPast = apt.date < todayIso && (i === 0 || filteredAppointments[i - 1].date >= todayIso);
                   return (
+                    <Fragment key={apt.id}>
+                    {firstPast && (
+                      <h3 className="text-xs font-bold text-faint pt-3 pb-1 px-1">نوبت‌های گذشته</h3>
+                    )}
                     <div
-                      key={apt.id}
-                      className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-extrabold text-sm text-[#26131B]">
+                          <span className="font-extrabold text-sm text-ink">
                             {apt.customerName}
                           </span>
                           <span
@@ -1013,34 +1019,34 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                             <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
                             {meta.label}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F8ECF0] text-[#6E5A62]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blush text-muted">
                             {apt.source === "online" ? "رزرو آنلاین" : "دفتر سالن"}
                           </span>
                           <span
                             dir="ltr"
-                            className="text-[10px] font-mono text-[#9A858E]"
+                            className="text-[10px] font-mono text-faint"
                           >
                             {apt.trackingCode}
                           </span>
                         </div>
 
-                        <div className="text-xs text-[#6E5A62] flex flex-wrap gap-x-3 gap-y-1">
+                        <div className="text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
                           <span dir="ltr">{apt.customerPhone}</span>
                           <span>•</span>
                           <span>
-                            <strong className="text-[#3B242D]">{srv?.name || "-"}</strong>
+                            <strong className="text-ink-2">{srv?.name || "-"}</strong>
                           </span>
                           <span>•</span>
                           <span>متخصص: {stf?.name || "-"}</span>
                         </div>
 
-                        <div className="text-xs font-bold text-[#26131B]">
+                        <div className="text-xs font-bold text-ink">
                           {formatPersianDate(apt.date)} • ساعت {toPersianDigits(apt.time)} •{" "}
                           {formatPrice(apt.priceSnapshot)}
                         </div>
 
                         {apt.notes && (
-                          <div className="text-[11px] text-[#6E5A62] bg-[#FAF3F0] px-2.5 py-1 rounded-lg">
+                          <div className="text-[11px] text-muted bg-mist px-2.5 py-1 rounded-lg">
                             {apt.notes}
                           </div>
                         )}
@@ -1060,7 +1066,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                           <button
                             type="button"
                             onClick={() => updateAptStatus(apt.id, "completed")}
-                            className="px-3 py-1.5 rounded-xl bg-[#F8ECF0] hover:bg-[#F1DDE4] text-[#3B242D] text-xs font-bold cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-blush hover:bg-blush-strong text-ink-2 text-xs font-bold cursor-pointer"
                           >
                             انجام شد
                           </button>
@@ -1076,6 +1082,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         )}
                       </div>
                     </div>
+                    </Fragment>
                   );
                 })}
               </div>
@@ -1088,40 +1095,40 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
           <div className="space-y-5">
             <form
               onSubmit={addService}
-              className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 sm:p-6 border border-[#EDE2DF] space-y-5"
+              className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 sm:p-6 border border-line space-y-5"
             >
               <div>
-                <h3 className="font-extrabold text-sm text-[#26131B]">
+                <h3 className="font-extrabold text-sm text-ink">
                   افزودن خدمت جدید
                 </h3>
-                <p className="text-[11px] text-[#6E5A62] mt-0.5">
+                <p className="text-[11px] text-muted mt-0.5">
                   مشخصات خدمت را وارد کنید و تعیین کنید کدام متخصصین این خدمت را انجام می‌دهند.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1102" className="block text-[11px] font-bold text-muted mb-1.5">
                     نام خدمت *
                   </label>
-                  <input
+                  <input id="nb-1102"
                     type="text"
                     required
                     placeholder="مثلاً: کاشت ژل ناخن"
                     value={srvName}
                     onChange={(e) => setSrvName(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1116" className="block text-[11px] font-bold text-muted mb-1.5">
                     دسته‌بندی *
                   </label>
-                  <select
+                  <select id="nb-1116"
                     value={srvCat}
                     onChange={(e) => setSrvCat(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
                   >
                     <option value="مو">مو</option>
                     <option value="ناخن">ناخن</option>
@@ -1133,13 +1140,13 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1134" className="block text-[11px] font-bold text-muted mb-1.5">
                     مدت زمان انجام *
                   </label>
-                  <select
+                  <select id="nb-1134"
                     value={srvDur}
                     onChange={(e) => setSrvDur(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
                   >
                     <option value="30">۳۰ دقیقه</option>
                     <option value="45">۴۵ دقیقه</option>
@@ -1153,33 +1160,33 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1154" className="block text-[11px] font-bold text-muted mb-1.5">
                     قیمت (تومان) *
                   </label>
-                  <input
+                  <input id="nb-1154"
                     type="number"
                     required
                     min={0}
                     placeholder="مثلاً: 450000"
                     value={srvPrice}
                     onChange={(e) => setSrvPrice(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1">
-                <div className="lg:col-span-2 bg-[#FAF3F0] rounded-2xl p-4 border border-[#EDE2DF] space-y-2">
+                <div className="lg:col-span-2 bg-mist rounded-2xl p-4 border border-line space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-bold text-[#3B242D]">
+                    <p className="text-xs font-bold text-ink-2">
                       متخصصین مجاز برای این خدمت
-                    </label>
-                    <span className="text-[11px] text-[#6E5A62]">
+                    </p>
+                    <span className="text-[11px] text-muted">
                       هنگام رزرو، فقط این افراد نمایش داده می‌شوند
                     </span>
                   </div>
                   {staff.length === 0 ? (
-                    <p className="text-xs text-[#9A858E]">ابتدا از تب «متخصصین و شیفت» پرسنل اضافه کنید.</p>
+                    <p className="text-xs text-faint">ابتدا از تب «متخصصین و شیفت» پرسنل اضافه کنید.</p>
                   ) : (
                     <div className="flex flex-wrap gap-2 pt-1">
                       {staff.map((st) => {
@@ -1195,15 +1202,15 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                             }
                             className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                               checked
-                                ? "bg-[#8B324F] text-white border-[#8B324F]"
-                                : "bg-white text-[#6E5A62] border-[#EDE2DF] hover:border-[#C69C6D]"
+                                ? "bg-brand-fill text-white border-brand"
+                                : "bg-surface text-muted border-line hover:border-[#C69C6D]"
                             }`}
                           >
                             <span
                               className={`w-4 h-4 rounded-md flex items-center justify-center text-[10px] border ${
                                 checked
-                                  ? "bg-white text-[#26131B] border-white"
-                                  : "border-[#DFCFCB] text-transparent"
+                                  ? "bg-surface text-ink border-white"
+                                  : "border-line text-transparent"
                               }`}
                             >
                               ✓
@@ -1211,7 +1218,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                             <span>{st.name}</span>
                             <span
                               className={`text-[10px] font-normal ${
-                                checked ? "text-[#E6D5DA]" : "text-[#9A858E]"
+                                checked ? "text-[#E6D5DA]" : "text-faint"
                               }`}
                             >
                               ({st.specialty})
@@ -1223,23 +1230,23 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   )}
                 </div>
 
-                <div className="bg-[#FAF3F0] rounded-2xl p-4 border border-[#EDE2DF] space-y-2">
-                  <label className="block text-xs font-bold text-[#3B242D]">
+                <div className="bg-mist rounded-2xl p-4 border border-line space-y-2">
+                  <label htmlFor="nb-1225" className="block text-xs font-bold text-ink-2">
                     دوره تکرار و ترمیم (اختیاری)
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-[#6E5A62] shrink-0">هر</span>
-                    <input
+                    <span className="text-xs text-muted shrink-0">هر</span>
+                    <input id="nb-1225"
                       type="number"
                       min={0}
                       value={srvCycle}
                       onChange={(e) => setSrvCycle(e.target.value)}
                       placeholder="30"
-                      className="w-24 px-3 py-2 rounded-xl border border-[#EDE2DF] bg-white text-xs text-center font-bold"
+                      className="w-24 px-3 py-2 rounded-xl border border-line bg-surface text-xs text-center font-bold"
                     />
-                    <span className="text-xs text-[#6E5A62] shrink-0">روز یک‌بار</span>
+                    <span className="text-xs text-muted shrink-0">روز یک‌بار</span>
                   </div>
-                  <p className="text-[11px] text-[#9A858E] leading-relaxed">
+                  <p className="text-[11px] text-faint leading-relaxed">
                     برای اکستنشن یادآوری ترمیم (مثلاً ۲۸ روز برای ناخن، ۴۵ روز برای رنگ ریشه).
                   </p>
                 </div>
@@ -1261,23 +1268,23 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               {services.map((s) => (
                 <div
                   key={s.id}
-                  className={`bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border space-y-2 ${
-                    s.active ? "border-[#EDE2DF]" : "border-[#EDE2DF] opacity-60"
+                  className={`bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border space-y-2 ${
+                    s.active ? "border-line" : "border-line opacity-60"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-bold text-sm text-[#26131B]">{s.name}</div>
-                      <div className="text-xs text-[#6E5A62] mt-0.5">
+                      <div className="font-bold text-sm text-ink">{s.name}</div>
+                      <div className="text-xs text-muted mt-0.5">
                         {s.category} • {formatDuration(s.durationMinutes)} •{" "}
-                        <strong className="text-[#26131B]">{formatPrice(s.price)}</strong>
+                        <strong className="text-ink">{formatPrice(s.price)}</strong>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => toggleServiceActive(s)}
-                        className="p-1.5 text-[#9A858E] hover:text-[#26131B] cursor-pointer"
+                        className="p-1.5 text-faint hover:text-ink cursor-pointer"
                       >
                         {s.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                       </button>
@@ -1287,7 +1294,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         onClick={() =>
                           setPendingDelete({ type: "service", id: s.id, label: s.name })
                         }
-                        className="p-1.5 text-[#9A858E] hover:text-rose-600 cursor-pointer"
+                        className="p-1.5 text-faint hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1300,7 +1307,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                       return st ? (
                         <span
                           key={sid}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#F8ECF0] text-[#4D363F]"
+                          className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blush text-ink-2"
                         >
                           {st.name}
                         </span>
@@ -1323,13 +1330,13 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
           <div className="space-y-5">
             <form
               onSubmit={addStaff}
-              className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-[#EDE2DF] space-y-4"
+              className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm text-[#26131B]">
+                <h3 className="font-extrabold text-sm text-ink">
                   افزودن متخصص و برنامه کاری مجزا
                 </h3>
-                <span className="text-xs text-[#6E5A62]">
+                <span className="text-xs text-muted">
                   {toPersianDigits(usage.staffCount)} از{" "}
                   {usage.maxStaff === 0 ? "نامحدود" : toPersianDigits(usage.maxStaff)} متخصص
                 </span>
@@ -1337,58 +1344,58 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1338" className="block text-[11px] font-bold text-muted mb-1.5">
                     نام و نام خانوادگی *
                   </label>
-                  <input
+                  <input id="nb-1338"
                     type="text"
                     required
                     placeholder="مثلاً: شیما اکبری"
                     value={stfName}
                     onChange={(e) => setStfName(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1351" className="block text-[11px] font-bold text-muted mb-1.5">
                     تخصص *
                   </label>
-                  <input
+                  <input id="nb-1351"
                     type="text"
                     placeholder="مثلاً: ناخن‌کار حرفه‌ای"
                     value={stfSpec}
                     onChange={(e) => setStfSpec(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1363" className="block text-[11px] font-bold text-muted mb-1.5">
                     ساعت شروع حضور
                   </label>
-                  <input
+                  <input id="nb-1363"
                     type="time"
                     value={stfStart}
                     onChange={(e) => setStfStart(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                  <label htmlFor="nb-1374" className="block text-[11px] font-bold text-muted mb-1.5">
                     ساعت پایان حضور
                   </label>
-                  <input
+                  <input id="nb-1374"
                     type="time"
                     value={stfEnd}
                     onChange={(e) => setStfEnd(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs bg-[#FCF8F7] focus:bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl border border-line text-xs bg-canvas focus:bg-surface"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#6E5A62] mb-1.5">
+                <p className="block text-[11px] font-bold text-muted mb-1.5">
                   روزهای حضور این متخصص:
-                </label>
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {PERSIAN_WEEKDAYS.map((wd) => {
                     const active = stfDays.includes(wd.day);
@@ -1403,8 +1410,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         }
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                           active
-                            ? "bg-[#8B324F] text-white border-[#8B324F]"
-                            : "bg-[#FAF3F0] text-[#6E5A62] border-[#EDE2DF]"
+                            ? "bg-brand-fill text-white border-brand"
+                            : "bg-mist text-muted border-line"
                         }`}
                       >
                         {wd.label}
@@ -1432,8 +1439,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               {staff.map((st) => (
                 <div
                   key={st.id}
-                  className={`bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border space-y-2.5 ${
-                    st.active ? "border-[#EDE2DF]" : "border-[#EDE2DF] opacity-60"
+                  className={`bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border space-y-2.5 ${
+                    st.active ? "border-line" : "border-line opacity-60"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -1442,15 +1449,15 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         {st.name.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-bold text-sm text-[#26131B]">{st.name}</div>
-                        <div className="text-xs text-[#6E5A62]">{st.specialty}</div>
+                        <div className="font-bold text-sm text-ink">{st.name}</div>
+                        <div className="text-xs text-muted">{st.specialty}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => toggleStaffActive(st)}
-                        className="p-1.5 text-[#9A858E] hover:text-[#26131B] cursor-pointer"
+                        className="p-1.5 text-faint hover:text-ink cursor-pointer"
                       >
                         {st.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                       </button>
@@ -1460,15 +1467,15 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         onClick={() =>
                           setPendingDelete({ type: "staff", id: st.id, label: st.name })
                         }
-                        className="p-1.5 text-[#9A858E] hover:text-rose-600 cursor-pointer"
+                        className="p-1.5 text-faint hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-[#6E5A62] flex items-center gap-2 pt-1 border-t border-[#F3EAE7]">
-                    <Calendar className="w-3.5 h-3.5 text-[#4D363F]" />
+                  <div className="text-[11px] text-muted flex items-center gap-2 pt-1 border-t border-line">
+                    <Calendar className="w-3.5 h-3.5 text-ink-2" />
                     <span>
                       ساعت {toPersianDigits(st.schedule.startTime)} تا{" "}
                       {toPersianDigits(st.schedule.endTime)} •{" "}
@@ -1490,13 +1497,13 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
           ) : (
             <div className="space-y-4">
               <div className="relative max-w-sm">
-                <Search className="w-4 h-4 text-[#9A858E] absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={cusSearch}
                   onChange={(e) => setCusSearch(e.target.value)}
                   placeholder="جستجوی نام یا موبایل مشتری..."
-                  className="w-full pr-10 pl-3.5 py-2.5 rounded-2xl border border-[#EDE2DF] bg-white text-xs"
+                  className="w-full pr-10 pl-3.5 py-2.5 rounded-2xl border border-line bg-surface text-xs"
                 />
               </div>
 
@@ -1509,16 +1516,16 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   return (
                     <div
                       key={cus.id}
-                      className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF] space-y-2.5"
+                      className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line space-y-2.5"
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="font-extrabold text-sm text-[#26131B]">{cus.name}</div>
-                          <div className="text-xs text-[#6E5A62]" dir="ltr">
+                          <div className="font-extrabold text-sm text-ink">{cus.name}</div>
+                          <div className="text-xs text-muted" dir="ltr">
                             {cus.phone}
                           </div>
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F8ECF0] text-[#4D363F]">
+                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blush text-ink-2">
                           {toPersianDigits(visits.length)} مراجعه
                         </span>
                       </div>
@@ -1530,7 +1537,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                             value={cusNoteDraft}
                             onChange={(e) => setCusNoteDraft(e.target.value)}
                             placeholder="مثلاً: فرمول رنگ مو یا حساسیت..."
-                            className="flex-1 px-2.5 py-1.5 rounded-xl border border-[#EDE2DF] text-xs"
+                            className="flex-1 px-2.5 py-1.5 rounded-xl border border-line text-xs"
                           />
                           <button
                             type="button"
@@ -1541,8 +1548,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between gap-2 bg-[#FAF3F0] px-3 py-2 rounded-xl text-xs">
-                          <span className="text-[#6E5A62]">
+                        <div className="flex items-center justify-between gap-2 bg-mist px-3 py-2 rounded-xl text-xs">
+                          <span className="text-muted">
                             {cus.notes || "یادداشت تخصصی ثبت نشده است."}
                           </span>
                           <button
@@ -1551,7 +1558,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                               setEditingCusId(cus.id);
                               setCusNoteDraft(cus.notes || "");
                             }}
-                            className="text-[#26131B] font-bold shrink-0 cursor-pointer"
+                            className="text-ink font-bold shrink-0 cursor-pointer"
                           >
                             ویرایش
                           </button>
@@ -1570,18 +1577,18 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <LockedExtensionCard extensionKey="smart_retention" />
           ) : (
             <div className="space-y-4">
-              <div className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-[#EDE2DF]">
-                <h3 className="text-sm font-extrabold text-[#26131B]">
+              <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line">
+                <h3 className="text-sm font-extrabold text-ink">
                   مشتریان در آستانه ترمیم یا مراجعه مجدد
                 </h3>
-                <p className="text-xs text-[#6E5A62] mt-1">
+                <p className="text-xs text-muted mt-1">
                   بر اساس دوره تکرار هر خدمت (مثلاً ۲۸ روز برای ناخن یا ۴۵ روز برای رنگ مو)
                   محاسبه شده است.
                 </p>
               </div>
 
               {retentionDue.length === 0 ? (
-                <div className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-8 text-center text-xs text-[#9A858E] border border-[#EDE2DF]">
+                <div className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-8 text-center text-xs text-faint border border-line">
                   در حال حاضر مشتری سررسیدشده‌ای برای یادآوری وجود ندارد.
                 </div>
               ) : (
@@ -1592,11 +1599,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     return (
                       <div
                         key={`${item.customerPhone}-${item.serviceId}`}
-                        className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-[#EDE2DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] p-4 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-sm text-[#26131B]">
+                            <span className="font-extrabold text-sm text-ink">
                               {item.customerName}
                             </span>
                             <span
@@ -1613,8 +1620,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                                 : `${toPersianDigits(item.daysUntilDue)} روز تا موعد ترمیم`}
                             </span>
                           </div>
-                          <div className="text-xs text-[#6E5A62]">
-                            خدمت: <strong className="text-[#3B242D]">{item.serviceName}</strong> •
+                          <div className="text-xs text-muted">
+                            خدمت: <strong className="text-ink-2">{item.serviceName}</strong> •
                             آخرین مراجعه: {formatPersianDate(item.lastVisitDate)}
                           </div>
                         </div>
@@ -1627,7 +1634,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                               setCopiedRetentionPhone(item.customerPhone);
                               setTimeout(() => setCopiedRetentionPhone(null), 2000);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#EDE2DF] hover:bg-[#FAF3F0] text-xs font-bold text-[#4D363F] cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line hover:bg-mist text-xs font-bold text-ink-2 cursor-pointer"
                           >
                             <Copy className="w-3.5 h-3.5" />
                             <span>
@@ -1668,9 +1675,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <div className="space-y-5">
               <form
                 onSubmit={addPortfolioItem}
-                className="bg-white rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-[#EDE2DF] space-y-3"
+                className="bg-surface rounded-3xl shadow-[0_10px_35px_-15px_rgba(38,19,27,0.1)] p-5 border border-line space-y-3"
               >
-                <h3 className="text-sm font-extrabold text-[#26131B]">افزودن نمونه کار جدید</h3>
+                <h3 className="text-sm font-extrabold text-ink">افزودن نمونه کار جدید</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
@@ -1678,23 +1685,23 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     placeholder="عنوان نمونه کار"
                     value={prtTitle}
                     onChange={(e) => setPrtTitle(e.target.value)}
-                    className="px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                    className="px-3 py-2.5 rounded-xl border border-line text-xs"
                   />
                   <input
                     type="text"
                     placeholder="دسته‌بندی (ناخن، مو...)"
                     value={prtCat}
                     onChange={(e) => setPrtCat(e.target.value)}
-                    className="px-3 py-2.5 rounded-xl border border-[#EDE2DF] text-xs"
+                    className="px-3 py-2.5 rounded-xl border border-line text-xs"
                   />
                   {prtImg ? (
                     <img
                       src={prtImg}
                       alt="پیش‌نمایش عکس انتخاب‌شده"
-                      className="h-11 w-11 rounded-xl object-cover border border-[#EDE2DF]"
+                      className="h-11 w-11 rounded-xl object-cover border border-line"
                     />
                   ) : (
-                    <span className="px-3 py-2.5 rounded-xl border border-dashed border-[#EDE2DF] text-xs text-[#9A858E]">
+                    <span className="px-3 py-2.5 rounded-xl border border-dashed border-line text-xs text-faint">
                       عکس را از دکمه‌ی پایین انتخاب کنید
                     </span>
                   )}
@@ -1704,7 +1711,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     type="file"
                     accept="image/*"
                     onChange={handlePortfolioFile}
-                    className="text-xs text-[#6E5A62] file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#F8ECF0] file:text-[#3B242D] file:font-semibold cursor-pointer"
+                    className="text-xs text-muted file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blush file:text-ink-2 file:font-semibold cursor-pointer"
                   />
                   <button
                     type="submit"
@@ -1721,9 +1728,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 {portfolio.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] overflow-hidden border border-[#EDE2DF] group"
+                    className="bg-surface rounded-2xl shadow-[0_8px_24px_-14px_rgba(38,19,27,0.09)] overflow-hidden border border-line group"
                   >
-                    <div className="aspect-[4/3] bg-[#F8ECF0] overflow-hidden">
+                    <div className="aspect-[4/3] bg-blush overflow-hidden">
                       <img
                         src={item.imageUrl}
                         alt={item.title}
@@ -1732,8 +1739,8 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     </div>
                     <div className="p-3.5 flex items-center justify-between gap-2">
                       <div>
-                        <div className="font-bold text-xs text-[#26131B]">{item.title}</div>
-                        <div className="text-[11px] text-[#6E5A62]">{item.category}</div>
+                        <div className="font-bold text-xs text-ink">{item.title}</div>
+                        <div className="text-[11px] text-muted">{item.category}</div>
                       </div>
                       <button
                         type="button"
@@ -1741,7 +1748,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         onClick={() =>
                           setPendingDelete({ type: "portfolio", id: item.id, label: item.title })
                         }
-                        className="p-1.5 text-[#9A858E] hover:text-rose-600 cursor-pointer"
+                        className="p-1.5 text-faint hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

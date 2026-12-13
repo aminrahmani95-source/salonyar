@@ -70,16 +70,16 @@ export function PasswordDialog({ open, title, description, confirmLabel, onConfi
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onCancel}
-      className="m-auto w-[min(92vw,26rem)] rounded-3xl p-0 border border-[#EDE2DF] shadow-2xl bg-white text-[#26131B]"
+      className="m-auto w-[min(92vw,26rem)] rounded-3xl p-0 border border-line shadow-2xl bg-surface text-ink"
     >
       <form onSubmit={submit} className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <KeyRound className="w-5 h-5 text-[#8B324F]" />
+          <KeyRound className="w-5 h-5 text-brand" />
           <h2 id={titleId} className="text-base font-extrabold">
             {title}
           </h2>
         </div>
-        <p className="text-sm text-[#6E5A62] leading-relaxed">{description}</p>
+        <p className="text-sm text-muted leading-relaxed">{description}</p>
         <div>
           <label htmlFor={inputId} className="block text-sm font-bold mb-1.5">
             رمز ورود (حداقل ۶ کاراکتر)
@@ -93,19 +93,19 @@ export function PasswordDialog({ open, title, description, confirmLabel, onConfi
               spellCheck={false}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="flex-1 px-3.5 py-3 rounded-xl border border-[#EDE2DF] text-base font-mono text-left"
+              className="flex-1 px-3.5 py-3 rounded-xl border border-line text-base font-mono text-left"
             />
             <button
               type="button"
               onClick={() => setPassword(suggestPassword())}
-              className="px-3 rounded-xl border border-[#EDE2DF] text-[#6E5A62] hover:text-[#26131B] cursor-pointer"
+              className="px-3 rounded-xl border border-line text-muted hover:text-ink cursor-pointer"
               title="ساخت رمز تصادفی"
               aria-label="ساخت رمز تصادفی"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-[#9A858E] mt-1.5">این رمز را یادداشت کنید و به مدیر سالن بدهید.</p>
+          <p className="text-xs text-faint mt-1.5">این رمز را یادداشت کنید و به مدیر سالن بدهید.</p>
         </div>
         {error && (
           <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
@@ -116,7 +116,7 @@ export function PasswordDialog({ open, title, description, confirmLabel, onConfi
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl border border-[#EDE2DF] text-sm font-bold cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold cursor-pointer"
           >
             انصراف
           </button>

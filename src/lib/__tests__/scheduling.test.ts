@@ -119,13 +119,16 @@ describe("day slots", () => {
 });
 
 describe("quota and retention", () => {
-  it("counts this month's non-cancelled bookings", () => {
+  it("counts this Jalali month's non-cancelled bookings", () => {
+    // آذر ۱۴۰۵ = ۲۲ نوامبر تا ۲۱ دسامبر ۲۰۲۶
     const list = [
       apt({ id: "a", date: "2026-12-01" }),
       apt({ id: "b", date: "2026-12-20", status: "cancelled" }),
       apt({ id: "c", date: "2026-11-30" }),
+      apt({ id: "d", date: "2026-11-21" }), // آبان
+      apt({ id: "e", date: "2026-12-22" }), // دی
     ];
-    expect(getMonthlyBookingCount("sal-1", list, "2026-12")).toBe(1);
+    expect(getMonthlyBookingCount("sal-1", list, "1405-09")).toBe(2);
   });
 
   it("lists customers whose repeat cycle is due soon", () => {

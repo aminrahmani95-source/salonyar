@@ -88,23 +88,23 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-3xl p-6 border border-[#EDE2DF] shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-6"
+      className="bg-surface rounded-3xl p-6 border border-line shadow-[0_10px_35px_-15px_rgba(38,19,27,0.12)] space-y-6"
     >
       <div>
-        <h3 className="text-base font-extrabold text-[#26131B]">برندینگ، لوگو و تنظیمات سالن</h3>
-        <p className="text-xs text-[#6E5A62] mt-0.5">
+        <h3 className="text-base font-extrabold text-ink">برندینگ، لوگو و تنظیمات سالن</h3>
+        <p className="text-xs text-muted mt-0.5">
           لوگو و رنگ اختصاصی سالن روی پنل مدیریت، صفحه رزرو و پوستر QR اعمال می‌شود.
         </p>
       </div>
 
       {/* Logo & Color Section */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 rounded-2xl bg-[#FCF8F7] border border-[#EDE2DF]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 rounded-2xl bg-canvas border border-line">
         <div className="flex items-center gap-4">
           <SalonLogo name={name} logoUrl={logoUrl} accentColor={accentColor} size="lg" />
           <div className="space-y-2">
-            <div className="text-xs font-bold text-[#26131B]">لوگوی سالن</div>
+            <div className="text-xs font-bold text-ink">لوگوی سالن</div>
             <div className="flex flex-wrap gap-2">
-              <label className="px-3 py-1.5 rounded-xl bg-white border border-[#EDE2DF] text-xs font-bold text-[#26131B] hover:bg-[#F8ECF0]/60 cursor-pointer transition">
+              <label className="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-bold text-ink hover:bg-blush/60 cursor-pointer transition">
                 آپلود لوگو
                 <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
               </label>
@@ -125,7 +125,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
         </div>
 
         <div className="space-y-2">
-          <div className="text-xs font-bold text-[#26131B]">رنگ اختصاصی برند</div>
+          <div className="text-xs font-bold text-ink">رنگ اختصاصی برند</div>
           <div className="flex flex-wrap items-center gap-2.5">
             {BRAND_ACCENTS.map((c) => (
               <button
@@ -138,7 +138,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
                 aria-pressed={accentColor === c.hex}
                 className={`w-8 h-8 rounded-full transition cursor-pointer ${
                   accentColor === c.hex
-                    ? "ring-2 ring-offset-2 ring-[#26131B] scale-110"
+                    ? "ring-2 ring-offset-2 ring-ink scale-110"
                     : "hover:scale-105"
                 }`}
               />
@@ -149,7 +149,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
               value={accentColor}
               onChange={(e) => setAccentColor(e.target.value)}
               title="انتخاب رنگ دلخواه"
-              className="w-8 h-8 rounded-full border border-[#EDE2DF] cursor-pointer bg-white p-0.5"
+              className="w-8 h-8 rounded-full border border-line cursor-pointer bg-surface p-0.5"
             />
           </div>
         </div>
@@ -158,7 +158,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
       {/* Info Fields */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor={nameId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={nameId} className="block text-xs font-bold text-ink mb-1.5">
             نام سالن *
           </label>
           <input
@@ -167,11 +167,11 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-sm text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:bg-surface focus:outline-none focus:border-brand"
           />
         </div>
         <div>
-          <label htmlFor={taglineId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={taglineId} className="block text-xs font-bold text-ink mb-1.5">
             شعار / توضیح کوتاه
           </label>
           <input
@@ -179,11 +179,11 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
             type="text"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-sm text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:bg-surface focus:outline-none focus:border-brand"
           />
         </div>
         <div>
-          <label htmlFor={phoneId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={phoneId} className="block text-xs font-bold text-ink mb-1.5">
             شماره تماس سالن
           </label>
           <input
@@ -192,11 +192,11 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
             dir="ltr"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-sm text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-sm text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
           />
         </div>
         <div>
-          <label htmlFor={igId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={igId} className="block text-xs font-bold text-ink mb-1.5">
             اینستاگرام (بدون @)
           </label>
           <input
@@ -205,11 +205,11 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
             dir="ltr"
             value={instagram}
             onChange={(e) => setInstagram(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-sm text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-sm text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
           />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor={addrId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={addrId} className="block text-xs font-bold text-ink mb-1.5">
             آدرس سالن
           </label>
           <input
@@ -217,18 +217,18 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-sm text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:bg-surface focus:outline-none focus:border-brand"
           />
         </div>
         <div>
-          <label htmlFor={intervalId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={intervalId} className="block text-xs font-bold text-ink mb-1.5">
             فاصله بازه‌های نوبت
           </label>
           <select
             id={intervalId}
             value={slotIntervalMinutes}
             onChange={(e) => setSlotIntervalMinutes(Number(e.target.value))}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] text-sm bg-[#FCF8F7]/50 text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm bg-canvas/50 text-ink focus:bg-surface focus:outline-none focus:border-brand"
           >
             <option value={15}>هر ۱۵ دقیقه</option>
             <option value={30}>هر ۳۰ دقیقه</option>
@@ -238,7 +238,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
         </div>
         {canChangePassword && (
         <div>
-          <label htmlFor={pinId} className="block text-xs font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={pinId} className="block text-xs font-bold text-ink mb-1.5">
             تغییر رمز ورود خودتان (اختیاری)
           </label>
           <input
@@ -250,7 +250,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
             value={newPin}
             onChange={(e) => setNewPin(e.target.value)}
             placeholder="رمز جدید، حداقل ۶ کاراکتر"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EDE2DF] bg-[#FCF8F7]/50 text-sm text-right text-[#26131B] focus:bg-white focus:outline-none focus:border-[#8B324F]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 text-sm text-right text-ink focus:bg-surface focus:outline-none focus:border-brand"
           />
         </div>
         )}

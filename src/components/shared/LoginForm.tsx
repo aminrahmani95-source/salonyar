@@ -36,17 +36,17 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
   }
 
   const inputClass =
-    "w-full pr-10 py-3 rounded-xl border border-[#EDE2DF] text-base text-right text-[#26131B] bg-[#FCF8F7]/60 focus:bg-white focus:outline-none focus:border-[#8B324F] transition";
+    "w-full pr-10 py-3 rounded-xl border border-line text-base text-right text-ink bg-canvas/60 focus:bg-surface focus:outline-none focus:border-brand transition";
 
   return (
     <div className="space-y-5">
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
-          <label htmlFor={phoneId} className="block text-sm font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={phoneId} className="block text-sm font-bold text-ink mb-1.5">
             شماره موبایل
           </label>
           <div className="relative">
-            <Phone className="w-4 h-4 text-[#9A858D] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Phone className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id={phoneId}
               name="username"
@@ -65,11 +65,11 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
         </div>
 
         <div>
-          <label htmlFor={passwordId} className="block text-sm font-bold text-[#26131B] mb-1.5">
+          <label htmlFor={passwordId} className="block text-sm font-bold text-ink mb-1.5">
             رمز عبور
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-[#9A858D] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-faint absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id={passwordId}
               name="password"
@@ -88,7 +88,7 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
               aria-label={showPassword ? "مخفی کردن رمز" : "نمایش رمز"}
               aria-pressed={showPassword}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9A858D] hover:text-[#26131B] cursor-pointer transition p-1"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink cursor-pointer transition p-1"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -108,14 +108,14 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
         >
           {loading ? "در حال ورود..." : submitLabel}
         </button>
-        <p className="text-xs text-[#9A858E] text-center leading-relaxed">
+        <p className="text-xs text-faint text-center leading-relaxed">
           رمز را فراموش کرده‌اید؟ با پشتیبانی سالن‌یار تماس بگیرید تا رمز جدید برایتان تعیین شود.
         </p>
       </form>
 
       {BACKEND_MODE === "local" && (
-        <div className="rounded-xl py-3 px-3.5 border border-dashed border-[#C69C6D] bg-[#FCF8F7] text-xs text-[#6E5A62] space-y-1.5">
-          <div className="font-bold text-[#26131B]">حالت آزمایشی (بدون سرور) — حساب‌های نمونه:</div>
+        <div className="rounded-xl py-3 px-3.5 border border-dashed border-[#C69C6D] bg-canvas text-xs text-muted space-y-1.5">
+          <div className="font-bold text-ink">حالت آزمایشی (بدون سرور) — حساب‌های نمونه:</div>
           {LOCAL_DEMO_ACCOUNTS.map((a) => (
             <button
               key={a.phone}
@@ -124,10 +124,10 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
                 setPhone(a.phone);
                 setPassword(a.password);
               }}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-white cursor-pointer"
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-surface cursor-pointer"
             >
               <span>{a.role}</span>
-              <span dir="ltr" className="font-mono text-[#26131B]">
+              <span dir="ltr" className="font-mono text-ink">
                 {a.phone} / {a.password}
               </span>
             </button>

@@ -6,6 +6,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { LoginForm } from "@/components/shared/LoginForm";
 import { salonAdminHref } from "@/lib/paths";
 import type { Session } from "@/lib/types";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 export default function SalonLoginPage() {
   const router = useRouter();
@@ -16,41 +17,42 @@ export default function SalonLoginPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#FCF8F7] silk-ambient flex flex-col justify-between px-4 py-6">
-      <div className="max-w-md w-full mx-auto">
+    <div className="min-h-dvh bg-canvas silk-ambient flex flex-col justify-between px-4 py-6">
+      <div className="max-w-md w-full mx-auto flex items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EDE2DF] bg-white/90 hover:bg-[#F8ECF0]/60 text-xs font-bold text-[#26131B] transition"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface/90 hover:bg-blush/60 text-xs font-bold text-ink transition"
         >
           <ArrowRight className="w-3.5 h-3.5" />
           <span>بازگشت به صفحه اصلی</span>
         </Link>
+        <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md mx-auto bg-white rounded-3xl p-7 sm:p-8 border border-[#EDE2DF] shadow-[0_20px_55px_-20px_rgba(38,19,27,0.16)] space-y-6 my-8">
+      <div className="w-full max-w-md mx-auto bg-surface rounded-3xl p-7 sm:p-8 border border-line shadow-[0_20px_55px_-20px_rgba(38,19,27,0.16)] space-y-6 my-8">
         <div className="text-center space-y-2.5">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2D111C] via-[#591E33] to-[#8B324F] text-[#F3E6D8] flex items-center justify-center mx-auto shadow-[0_10px_25px_-8px_rgba(139,50,79,0.5)]">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h1 className="text-lg font-black text-[#26131B]">ورود مدیر و پذیرش سالن</h1>
-          <p className="text-xs text-[#6E5A62] leading-relaxed">
+          <h1 className="text-lg font-black text-ink">ورود مدیر و پذیرش سالن</h1>
+          <p className="text-xs text-muted leading-relaxed">
             شماره موبایل و رمز عبوری را که پشتیبانی به شما داده وارد کنید.
           </p>
         </div>
 
         <LoginForm submitLabel="ورود به دفتر نوبت سالن" onSuccess={goToPanel} />
 
-        <div className="pt-4 border-t border-[#EDE2DF] text-center space-y-2 text-[11px] text-[#6E5A62]">
+        <div className="pt-4 border-t border-line text-center space-y-2 text-[11px] text-muted">
           <div>
             هنوز سالن ندارید؟{" "}
-            <Link href="/plans" className="text-[#8B324F] hover:text-[#2D111C] font-bold underline underline-offset-4">
+            <Link href="/plans" className="text-brand hover:text-ink font-bold underline underline-offset-4">
               مشاهده پلن‌ها و خرید
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="text-center text-[11px] text-[#6E5A62]">سالن‌یار • دستیار هوشمند زیبایی</div>
+      <div className="text-center text-[11px] text-muted">سالن‌یار • دستیار هوشمند زیبایی</div>
     </div>
   );
 }

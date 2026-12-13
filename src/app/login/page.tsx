@@ -19,7 +19,7 @@ export default function SalonLoginPage() {
 
   return (
     <div className="min-h-dvh bg-canvas silk-ambient flex flex-col justify-between px-4 py-6">
-      <div className="max-w-md w-full mx-auto flex items-center justify-between gap-2">
+      <header className="max-w-md w-full mx-auto flex items-center justify-between gap-2">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface/90 hover:bg-blush/60 text-xs font-bold text-ink transition"
@@ -28,9 +28,9 @@ export default function SalonLoginPage() {
           <span>بازگشت به صفحه اصلی</span>
         </Link>
         <ThemeToggle />
-      </div>
+      </header>
 
-      <div className="w-full max-w-md mx-auto bg-surface rounded-2xl p-7 sm:p-8 border border-line space-y-6 my-8">
+      <main className="w-full max-w-md mx-auto bg-surface rounded-2xl p-7 sm:p-8 border border-line space-y-6 my-8">
         <div className="text-center space-y-2.5">
           <div className="flex justify-center">
             <Icon3D name="key" size={56} />
@@ -46,14 +46,14 @@ export default function SalonLoginPage() {
         <div className="pt-4 border-t border-line text-center space-y-2 text-[11px] text-muted">
           <div>
             هنوز سالن ندارید؟{" "}
-            <Link href="/plans" className="text-brand hover:text-ink font-bold underline underline-offset-4">
+            <Link href="/plans" className="inline-block py-2 text-brand hover:text-ink font-bold underline underline-offset-4">
               مشاهده پلن‌ها و خرید
             </Link>
           </div>
         </div>
-      </div>
+      </main>
 
-      <div className="text-center text-[11px] text-muted">سالن‌یار • دستیار هوشمند زیبایی</div>
+      <footer className="text-center text-[11px] text-muted">سالن‌یار • دستیار هوشمند زیبایی</footer>
     </div>
   );
 }

@@ -434,35 +434,41 @@ function CheckoutContent() {
                   </span>
                 </div>
 
+                {paymentCard.cardNumber.trim() ? (
                 <div className="relative pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-[#E6CED7]">
-                      کارت مقصد واریز: {paymentCard.bankName} — {paymentCard.holderName}
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-[#E6CED7]">
+                        کارت مقصد واریز: {paymentCard.bankName} — {paymentCard.holderName}
+                      </div>
+                      <div
+                        className="text-lg sm:text-xl font-mono font-bold tracking-widest text-white"
+                        dir="ltr"
+                      >
+                        {paymentCard.cardNumber}
+                      </div>
                     </div>
-                    <div
-                      className="text-lg sm:text-xl font-mono font-bold tracking-widest text-white"
-                      dir="ltr"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(paymentCard.cardNumber.replaceAll("-", ""));
+                        setCopiedCard(true);
+                        setTimeout(() => setCopiedCard(false), 2000);
+                      }}
+                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream/15 hover:bg-cream/25 border border-[#C69C6D]/40 text-[#F3E6D8] text-xs font-bold cursor-pointer self-start transition"
                     >
-                      {paymentCard.cardNumber}
-                    </div>
+                      {copiedCard ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-300" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-gold-ink" />
+                      )}
+                      <span>{copiedCard ? "کپی شد" : "کپی شماره کارت"}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(paymentCard.cardNumber.replaceAll("-", ""));
-                      setCopiedCard(true);
-                      setTimeout(() => setCopiedCard(false), 2000);
-                    }}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream/15 hover:bg-cream/25 border border-[#C69C6D]/40 text-[#F3E6D8] text-xs font-bold cursor-pointer self-start transition"
-                  >
-                    {copiedCard ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-300" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-gold-ink" />
-                    )}
-                    <span>{copiedCard ? "کپی شد" : "کپی شماره کارت"}</span>
-                  </button>
-                </div>
+                ) : (
+                  <div className="relative pt-4 border-t border-white/15 text-sm text-[#F3E6D8] leading-relaxed">
+                    شماره کارت پرداخت هنوز ثبت نشده است. لطفاً سفارش را ثبت کنید؛ پشتیبانی سالن‌یار برای پرداخت با شما تماس می‌گیرد.
+                  </div>
+                )}
               </div>
             </div>
 

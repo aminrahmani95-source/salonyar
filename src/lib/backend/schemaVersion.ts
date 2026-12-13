@@ -3,7 +3,7 @@
  * raises public.salonyar_schema_version() and gets listed here, so the super
  * admin sees exactly which file still has to be run in the Supabase SQL Editor.
  */
-export const EXPECTED_SCHEMA_VERSION = 7;
+export const EXPECTED_SCHEMA_VERSION = 8;
 
 export const MIGRATION_FILES: { version: number; file: string; title: string }[] = [
   { version: 1, file: "001_core_tables.sql", title: "جدول‌های اصلی" },
@@ -13,6 +13,7 @@ export const MIGRATION_FILES: { version: number; file: string; title: string }[]
   { version: 5, file: "005_storage_realtime_errors.sql", title: "عکس، همگام‌سازی، گزارش خطا" },
   { version: 6, file: "006_password_digits.sql", title: "اعداد فارسی در رمز عبور" },
   { version: 7, file: "007_jalali_month_quota.sql", title: "سهمیه‌ی ماهانه با ماه شمسی" },
+  { version: 8, file: "008_restore_guard.sql", title: "برگرداندن نوبت لغوشده بدون تداخل" },
 ];
 
 /**

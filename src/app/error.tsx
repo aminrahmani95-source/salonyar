@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { reportClientError } from "@/lib/errorReporter";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 /** Last safety net: a page-level crash shows this instead of a blank screen. */
 export default function PageError({ error, reset }: { error: Error; reset: () => void }) {
@@ -10,7 +11,8 @@ export default function PageError({ error, reset }: { error: Error; reset: () =>
   }, [error]);
 
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+    <main className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+      <Icon3D name="warning" size={64} />
       <h1 className="text-lg font-bold text-ink">متأسفانه این صفحه با خطا روبه‌رو شد</h1>
       <p className="text-sm text-muted max-w-sm leading-relaxed">
         اطلاعات شما سالم است. دوباره تلاش کنید؛ اگر تکرار شد، خطا خودکار برای پشتیبانی ثبت شده است.
@@ -31,6 +33,6 @@ export default function PageError({ error, reset }: { error: Error; reset: () =>
           بارگذاری دوباره‌ی صفحه
         </button>
       </div>
-    </div>
+    </main>
   );
 }

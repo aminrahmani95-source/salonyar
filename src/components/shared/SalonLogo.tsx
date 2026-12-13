@@ -30,7 +30,7 @@ export function SalonLogo({
     );
   }
 
-  const initial = name.trim().charAt(0) || "س";
+  const initial = salonInitial(name);
   return (
     <div
       style={{ backgroundColor: accentColor }}
@@ -39,4 +39,13 @@ export function SalonLogo({
       {initial}
     </div>
   );
+}
+
+/** کلمه‌های عمومی مثل «سالن» یا «استودیو» حرف اولِ لوگو را نمی‌سازند؛ «استودیو زیبایی رُز» → «ر» */
+const GENERIC_WORDS = new Set(["سالن", "آرایشگاه", "آرایشی", "استودیو", "استدیو", "کلینیک", "خانه", "گالری", "مرکز", "زیبایی", "و"]);
+
+export function salonInitial(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const word = words.find((w) => !GENERIC_WORDS.has(w)) ?? words[0] ?? "";
+  return word.replace(/[\u064B-\u065F\u0670]/g, "").charAt(0) || "س";
 }

@@ -81,14 +81,14 @@ export function LoginForm({ submitLabel, onSuccess }: LoginFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
-              className={`${inputClass} pl-10`}
+              className={`${inputClass} pl-12`}
             />
             <button
               type="button"
               aria-label={showPassword ? "مخفی کردن رمز" : "نمایش رمز"}
               aria-pressed={showPassword}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink cursor-pointer transition p-1"
+              className="absolute left-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-faint hover:text-ink hover:bg-mist cursor-pointer transition"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>

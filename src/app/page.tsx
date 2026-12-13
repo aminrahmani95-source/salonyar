@@ -191,10 +191,10 @@ export default function PlatformHomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted">
           <span>سالن‌یار</span>
           <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="پیوندهای پایین صفحه">
-            <Link href="/plans" className="hover:text-ink">تعرفه‌ها</Link>
-            <Link href="/checkout" className="hover:text-ink">پیگیری سفارش</Link>
-            <Link href="/login" className="hover:text-ink">ورود مدیر سالن</Link>
-            <Link href="/super-admin" className="hover:text-ink">مدیریت کل</Link>
+            <Link href="/plans" className="inline-block py-2.5 hover:text-ink">تعرفه‌ها</Link>
+            <Link href="/checkout" className="inline-block py-2.5 hover:text-ink">پیگیری سفارش</Link>
+            <Link href="/login" className="inline-block py-2.5 hover:text-ink">ورود مدیر سالن</Link>
+            <Link href="/super-admin" className="inline-block py-2.5 hover:text-ink">مدیریت کل</Link>
           </nav>
         </div>
       </footer>

@@ -14,6 +14,7 @@ import {
   Image as ImageIcon,
   LogOut,
   MessageSquare,
+  Phone,
   Plus,
   QrCode,
   Scissors,
@@ -125,6 +126,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   const [showAddBooking, setShowAddBooking] = useState(false);
   const [showSrvForm, setShowSrvForm] = useState(false);
   const [showStfForm, setShowStfForm] = useState(false);
+  // وقتی مقدار دارد، فرم خدمت/متخصص در حالت «ویرایش» همان مورد است
+  const [editSrvId, setEditSrvId] = useState<string | null>(null);
+  const [editStfId, setEditStfId] = useState<string | null>(null);
   const [greeting] = useState(() => {
     const h = new Date().getHours();
     return h < 12 ? "صبح بخیر" : h < 17 ? "روز بخیر" : "عصر بخیر";
@@ -163,6 +167,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
   const [cusNoteDraft, setCusNoteDraft] = useState("");
 
   // Portfolio Form
+  const [showPrtForm, setShowPrtForm] = useState(false);
   const [prtTitle, setPrtTitle] = useState("");
   const [prtCat, setPrtCat] = useState("ناخن");
   const [prtImg, setPrtImg] = useState("");
@@ -384,27 +389,51 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
     }
   }
 
+  function openNewService() {
+    setEditSrvId(null);
+    setSrvName("");
+    setSrvPrice("");
+    setSrvDur("60");
+    setSrvCycle("30");
+    setSrvStaffIds(staff.length > 0 ? [staff[0].id] : []);
+    setShowSrvForm(true);
+  }
+
+  function openEditService(s: Service) {
+    setEditSrvId(s.id);
+    setSrvName(s.name);
+    setSrvCat(s.category);
+    setSrvDur(String(s.durationMinutes));
+    setSrvPrice(String(s.price));
+    setSrvCycle(s.repeatCycleDays ? String(s.repeatCycleDays) : "");
+    setSrvStaffIds([...s.staffIds]);
+    setShowSrvForm(true);
+  }
+
   async function addService(e: React.FormEvent) {
     e.preventDefault();
     if (!salon || !srvName.trim() || !srvPrice) return;
-    const name = srvName;
+    const name = srvName.trim();
+    const input = {
+      name,
+      category: srvCat,
+      durationMinutes: Number(toEnglishDigits(srvDur)),
+      price: Number(toEnglishDigits(srvPrice).replace(/[,٬\s]/g, "")),
+      staffIds: srvStaffIds,
+      repeatCycleDays: Number(toEnglishDigits(srvCycle)) || undefined,
+    };
+    const editingId = editSrvId;
     const ok = await act(
       () =>
-        backend
-          .createService(salon.id, {
-            name: srvName,
-            category: srvCat,
-            durationMinutes: Number(toEnglishDigits(srvDur)),
-            price: Number(toEnglishDigits(srvPrice).replace(/[,٬\s]/g, "")),
-            staffIds: srvStaffIds,
-            repeatCycleDays: Number(toEnglishDigits(srvCycle)) || undefined,
-          })
-          .then(() => undefined),
-      `خدمت «${name}» اضافه شد`
+        editingId
+          ? backend.updateService(salon.id, editingId, input)
+          : backend.createService(salon.id, input).then(() => undefined),
+      editingId ? `تغییرات «${name}» ذخیره شد` : `خدمت «${name}» اضافه شد`
     );
     if (ok) {
       setSrvName("");
       setSrvPrice("");
+      setEditSrvId(null);
       setShowSrvForm(false);
     }
   }
@@ -423,21 +452,54 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
     await act(() => backend.deleteService(salon.id, id), "خدمت حذف شد");
   }
 
+  function openNewStaff() {
+    setEditStfId(null);
+    setStfName("");
+    setStfSpec("");
+    setStfStart("09:00");
+    setStfEnd("19:00");
+    setStfDays([6, 0, 1, 2, 3, 4]);
+    setStfError("");
+    setShowStfForm(true);
+  }
+
+  function openEditStaff(st: Staff) {
+    setEditStfId(st.id);
+    setStfName(st.name);
+    setStfSpec(st.specialty || "");
+    setStfStart(st.schedule.startTime);
+    setStfEnd(st.schedule.endTime);
+    setStfDays([...st.schedule.workDays]);
+    setStfError("");
+    setShowStfForm(true);
+  }
+
   async function addStaff(e: React.FormEvent) {
     e.preventDefault();
     if (!salon) return;
     setStfError("");
-    const name = stfName;
+    const name = stfName.trim();
+    if (stfDays.length === 0) {
+      setStfError("حداقل یک روز کاری انتخاب کنید.");
+      return;
+    }
+    if (stfEnd <= stfStart) {
+      setStfError("ساعت پایان شیفت باید بعد از ساعت شروع باشد.");
+      return;
+    }
     setBusyAction(true);
     try {
-      await backend.createStaff(salon.id, {
-        name: stfName,
+      const input = {
+        name,
         specialty: stfSpec,
         schedule: { workDays: stfDays, startTime: stfStart, endTime: stfEnd },
-      });
-      pushToast(`متخصص «${name}» اضافه شد`);
+      };
+      if (editStfId) await backend.updateStaff(salon.id, editStfId, input);
+      else await backend.createStaff(salon.id, input);
+      pushToast(editStfId ? `تغییرات «${name}» ذخیره شد` : `متخصص «${name}» اضافه شد`);
       setStfName("");
       setStfSpec("");
+      setEditStfId(null);
       setShowStfForm(false);
       await loadAll();
     } catch (err) {
@@ -490,6 +552,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
       setPrtTitle("");
       setPrtImg("");
       setPrtBlob(null);
+      setShowPrtForm(false);
     }
   }
 
@@ -607,7 +670,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
 
   const headerActions = (
     <>
-      <ThemeToggle />
+      <ThemeToggle tone="bare" />
       {salon.extensions.online_booking && (
         <Link href={salonPublicHref(salon.slug)} className={iconBtn} title="صفحه‌ی رزرو مشتری" aria-label="صفحه‌ی رزرو مشتری">
           <ExternalLink className="w-[18px] h-[18px]" />
@@ -903,7 +966,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               </p>
               <button
                 type="button"
-                onClick={() => setShowSrvForm(true)}
+                onClick={openNewService}
                 className="h-10 px-4 rounded-lg bg-brand-fill text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden />
@@ -919,28 +982,36 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             ) : (
               Array.from(new Set(services.map((x) => x.category))).map((cat) => (
                 <section key={cat} className="space-y-2.5">
-                  <h3 className="text-sm font-bold text-ink px-1 flex items-center gap-2">
+                  <h2 className="text-sm font-bold text-ink px-1 flex items-center gap-2">
                     <CategoryIcon kind={beautyKind(cat)} size={30} rounded="rounded-xl" />
                     {cat}
-                  </h3>
+                  </h2>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {services
                       .filter((x) => x.category === cat)
                       .map((s) => (
                         <li key={s.id} className={`flex items-center gap-3 p-3 rounded-2xl bg-surface border border-line ${s.active ? "" : "opacity-55"}`}>
+                          <button
+                            type="button"
+                            onClick={() => openEditService(s)}
+                            aria-label={`ویرایش ${s.name}`}
+                            className="flex-1 min-w-0 flex items-center gap-3 text-right cursor-pointer rounded-xl -m-1 p-1 hover:bg-mist/60 transition"
+                          >
                           <CategoryIcon kind={beautyKind(s.category, s.name)} size={44} />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-sm font-bold text-ink truncate">{s.name}</div>
-                            <div className="text-xs text-muted truncate">
-                              {formatDuration(s.durationMinutes)} ·{" "}
+                          <span className="block flex-1 min-w-0">
+                            <span className="block text-sm font-bold text-ink truncate">{s.name}</span>
+                            <span className="block text-xs text-muted truncate">
+                              <span className="font-bold text-ink-2">{formatPrice(s.price)}</span>
+                              {" · "}
+                              {formatDuration(s.durationMinutes)}
+                              {" · "}
                               {s.staffIds
                                 .map((sid) => staff.find((x) => x.id === sid)?.name)
                                 .filter(Boolean)
                                 .join("، ") || "بدون متخصص"}
-                              {s.repeatCycleDays ? ` · ترمیم هر ${toPersianDigits(s.repeatCycleDays)} روز` : ""}
-                            </div>
-                          </div>
-                          <div className="text-sm font-bold text-ink shrink-0">{formatPrice(s.price)}</div>
+                            </span>
+                          </span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => toggleServiceActive(s)}
@@ -968,12 +1039,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <Sheet
               open={showSrvForm}
               onClose={() => setShowSrvForm(false)}
-              title="خدمت جدید"
+              title={editSrvId ? "ویرایش خدمت" : "خدمت جدید"}
               subtitle="نام، زمان، قیمت و متخصص‌هایی که این خدمت را انجام می‌دهند"
               size="lg"
               footer={
                 <button type="submit" form="srv-form" disabled={busyAction} className="w-full h-11 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60">
-                  افزودن خدمت
+                  {editSrvId ? "ذخیره‌ی تغییرات" : "افزودن خدمت"}
                 </button>
               }
             >
@@ -1041,12 +1112,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                     قیمت (تومان) *
                   </label>
                   <input id="nb-1154"
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     required
-                    min={0}
-                    placeholder="مثلاً: 450000"
-                    value={srvPrice}
-                    onChange={(e) => setSrvPrice(e.target.value)}
+                    placeholder="مثلاً: ۴۵۰,۰۰۰"
+                    value={srvPrice ? toPersianDigits(Number(srvPrice).toLocaleString("en-US")) : ""}
+                    onChange={(e) => setSrvPrice(toEnglishDigits(e.target.value).replace(/[^0-9]/g, "").slice(0, 10))}
                     className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
                   />
                 </div>
@@ -1114,11 +1185,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted shrink-0">هر</span>
                     <input id="nb-1225"
-                      type="number"
-                      min={0}
-                      value={srvCycle}
-                      onChange={(e) => setSrvCycle(e.target.value)}
-                      placeholder="30"
+                      type="text"
+                      inputMode="numeric"
+                      value={toPersianDigits(srvCycle)}
+                      onChange={(e) => setSrvCycle(toEnglishDigits(e.target.value).replace(/[^0-9]/g, "").slice(0, 3))}
+                      placeholder="۳۰"
                       className="w-24 px-3 py-2 rounded-xl border border-line bg-surface text-xs text-center font-bold"
                     />
                     <span className="text-xs text-muted shrink-0">روز یک‌بار</span>
@@ -1143,7 +1214,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               </p>
               <button
                 type="button"
-                onClick={() => setShowStfForm(true)}
+                onClick={openNewStaff}
                 className="h-10 px-4 rounded-lg bg-brand-fill text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden />
@@ -1160,6 +1231,12 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {staff.map((st) => (
                   <li key={st.id} className={`flex items-center gap-3 p-3 rounded-2xl bg-surface border border-line ${st.active ? "" : "opacity-55"}`}>
+                    <button
+                      type="button"
+                      onClick={() => openEditStaff(st)}
+                      aria-label={`ویرایش ${st.name}`}
+                      className="flex-1 min-w-0 flex items-center gap-3 text-right cursor-pointer rounded-xl -m-1 p-1 hover:bg-mist/60 transition"
+                    >
                     <span className="relative shrink-0">
                       <span className="w-11 h-11 rounded-full bg-blush text-brand font-bold flex items-center justify-center">
                         {st.name.trim().charAt(0)}
@@ -1168,18 +1245,19 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         <Icon3D name={BEAUTY_ICON(st.specialty)} size={15} />
                       </span>
                     </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-bold text-ink truncate">
+                    <span className="block flex-1 min-w-0">
+                      <span className="block text-sm font-bold text-ink truncate">
                         {st.name}
                         {st.specialty && <span className="font-normal text-muted"> · {st.specialty}</span>}
-                      </div>
-                      <div className="text-xs text-muted truncate">
+                      </span>
+                      <span className="block text-xs text-muted truncate">
                         {toPersianDigits(st.schedule.startTime)} تا {toPersianDigits(st.schedule.endTime)} ·{" "}
                         {PERSIAN_WEEKDAYS.filter((w) => st.schedule.workDays.includes(w.day))
                           .map((w) => w.short)
                           .join(" ")}
-                      </div>
-                    </div>
+                      </span>
+                    </span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => toggleStaffActive(st)}
@@ -1205,11 +1283,11 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
             <Sheet
               open={showStfForm}
               onClose={() => setShowStfForm(false)}
-              title="متخصص جدید"
+              title={editStfId ? "ویرایش متخصص" : "متخصص جدید"}
               subtitle="نام، تخصص و روزها و ساعت‌های کاری"
               footer={
                 <button type="submit" form="stf-form" disabled={busyAction} className="w-full h-11 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60">
-                  افزودن متخصص
+                  {editStfId ? "ذخیره‌ی تغییرات" : "افزودن متخصص"}
                 </button>
               }
             >
@@ -1323,67 +1401,102 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                 />
               </div>
 
+              {filteredCustomers.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted flex flex-col items-center gap-3">
+                  <Icon3D name={cusSearch.trim() ? "magnifying-glass-tilted-left" : "busts-in-silhouette"} size={48} />
+                  {cusSearch.trim()
+                    ? "مشتری‌ای با این نام یا شماره پیدا نشد."
+                    : "هنوز مشتری‌ای ثبت نشده. با اولین نوبت، مشتری خودکار به این فهرست اضافه می‌شود."}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {filteredCustomers.map((cus) => {
                   const visits = appointments.filter(
                     (a) => a.customerPhone === cus.phone && a.status !== "cancelled"
                   );
+                  const lastVisit = visits
+                    .filter((a) => a.date <= todayIso)
+                    .reduce<string | null>((m, a) => (m && m > a.date ? m : a.date), null);
                   const isEditing = editingCusId === cus.id;
                   return (
                     <div
                       key={cus.id}
-                      className="bg-surface rounded-2xl p-4 border border-line space-y-2.5"
+                      className="bg-surface rounded-2xl p-4 border border-line space-y-3"
                     >
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <span className="w-10 h-10 rounded-full bg-blush text-brand font-bold flex items-center justify-center shrink-0">
-                            {cus.name.trim().charAt(0)}
-                          </span>
-                          <div>
-                          <div className="font-bold text-sm text-ink">{cus.name}</div>
-                          <div className="text-xs text-muted" dir="ltr">
-                            {cus.phone}
-                          </div>
+                      <div className="flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-full bg-blush text-brand font-bold flex items-center justify-center shrink-0">
+                          {cus.name.trim().charAt(0)}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold text-sm text-ink truncate">{cus.name}</div>
+                          <div className="text-xs text-muted">
+                            <span dir="ltr">{toPersianDigits(cus.phone)}</span>
+                            {" · "}
+                            {toPersianDigits(visits.length)} مراجعه
+                            {lastVisit ? ` · آخرین: ${formatShortDate(lastVisit)}` : ""}
                           </div>
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-mist text-ink-2">
-                          {toPersianDigits(visits.length)} مراجعه
-                        </span>
+                        <a
+                          href={`tel:${cus.phone}`}
+                          aria-label={`تماس با ${cus.name}`}
+                          title="تماس"
+                          className="w-10 h-10 rounded-xl border border-line flex items-center justify-center text-ink-2 hover:bg-mist shrink-0"
+                        >
+                          <Phone className="w-4 h-4" />
+                        </a>
                       </div>
 
                       {isEditing ? (
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
+                        <form
+                          className="space-y-2"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            void saveCustomerNote(cus.id);
+                          }}
+                        >
+                          <label htmlFor={`cus-note-${cus.id}`} className="block text-xs font-bold text-muted">
+                            یادداشت تخصصی
+                          </label>
+                          <textarea
+                            id={`cus-note-${cus.id}`}
+                            rows={3}
                             value={cusNoteDraft}
                             onChange={(e) => setCusNoteDraft(e.target.value)}
-                            placeholder="مثلاً: فرمول رنگ مو یا حساسیت..."
-                            className="flex-1 px-2.5 py-1.5 rounded-xl border border-line text-xs"
+                            placeholder="مثلاً: فرمول رنگ مو، حساسیت پوستی، طرح دلخواه..."
+                            className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm leading-relaxed focus:outline-none focus:border-brand resize-y"
                           />
-                          <button
-                            type="button"
-                            onClick={() => saveCustomerNote(cus.id)}
-                            className="px-3 py-1.5 rounded-xl bg-brand-fill text-white text-xs font-bold cursor-pointer"
-                          >
-                            ذخیره
-                          </button>
-                        </div>
+                          <div className="flex gap-2 justify-end">
+                            <button
+                              type="button"
+                              onClick={() => setEditingCusId(null)}
+                              className="h-10 px-4 rounded-xl border border-line text-sm font-bold text-ink-2 hover:bg-mist cursor-pointer"
+                            >
+                              انصراف
+                            </button>
+                            <button
+                              type="submit"
+                              className="h-10 px-5 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer"
+                            >
+                              ذخیره
+                            </button>
+                          </div>
+                        </form>
                       ) : (
-                        <div className="flex items-center justify-between gap-2 bg-mist px-3 py-2 rounded-xl text-xs">
-                          <span className="text-muted">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCusId(cus.id);
+                            setCusNoteDraft(cus.notes || "");
+                          }}
+                          aria-label={`ویرایش یادداشت ${cus.name}`}
+                          className="w-full flex items-center justify-between gap-2 bg-mist hover:bg-blush/50 px-3 py-2.5 rounded-xl text-xs text-right cursor-pointer transition"
+                        >
+                          <span className={`leading-relaxed ${cus.notes ? "text-ink-2" : "text-muted"}`}>
                             {cus.notes || "یادداشت تخصصی ثبت نشده است."}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingCusId(cus.id);
-                              setCusNoteDraft(cus.notes || "");
-                            }}
-                            className="text-ink font-bold shrink-0 cursor-pointer"
-                          >
-                            ویرایش
-                          </button>
-                        </div>
+                          <span className="text-brand font-bold shrink-0">{cus.notes ? "ویرایش" : "افزودن"}</span>
+                        </button>
                       )}
                     </div>
                   );
@@ -1401,9 +1514,9 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
               <div className="bg-surface rounded-2xl p-5 border border-line flex items-start gap-3">
                 <Icon3D name="bell" size={40} />
                 <div>
-                <h3 className="text-sm font-bold text-ink">
+                <h2 className="text-sm font-bold text-ink">
                   مشتریان در آستانه ترمیم یا مراجعه مجدد
-                </h3>
+                </h2>
                 <p className="text-xs text-muted mt-1">
                   بر اساس دوره تکرار هر خدمت (مثلاً ۲۸ روز برای ناخن یا ۴۵ روز برای رنگ مو)
                   محاسبه شده است.
@@ -1454,7 +1567,29 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         </div>
 
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="grid grid-cols-4 sm:flex items-center gap-2 shrink-0">
+                          <a
+                            href={`sms:${item.customerPhone}?&body=${encodeURIComponent(msg)}`}
+                            className="h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-brand-fill text-white text-xs font-bold"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" aria-hidden />
+                            <span>پیامک</span>
+                          </a>
+                          <a
+                            href={`tel:${item.customerPhone}`}
+                            className="h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-line hover:bg-mist text-xs font-bold text-ink-2"
+                          >
+                            <Phone className="w-3.5 h-3.5" aria-hidden />
+                            <span>تماس</span>
+                          </a>
+                          <a
+                            href={`https://wa.me/${item.customerPhone.replace(/^0/, "98")}?text=${encodeURIComponent(msg)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-line hover:bg-mist text-xs font-bold text-ink-2"
+                          >
+                            <span>واتساپ</span>
+                          </a>
                           <button
                             type="button"
                             onClick={() => {
@@ -1462,29 +1597,10 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                               setCopiedRetentionPhone(item.customerPhone);
                               setTimeout(() => setCopiedRetentionPhone(null), 2000);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line hover:bg-mist text-xs font-bold text-ink-2 cursor-pointer"
+                            className="h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-line hover:bg-mist text-xs font-bold text-ink-2 cursor-pointer"
                           >
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>
-                              {copiedRetentionPhone === item.customerPhone
-                                ? "کپی شد"
-                                : "کپی متن پیامک"}
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const intlPhone = item.customerPhone.replace(/^0/, "98");
-                              window.open(
-                                `https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`,
-                                "_blank"
-                              );
-                            }}
-                            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" />
-                            <span>ارسال یادآوری واتساپ</span>
+                            <Copy className="w-3.5 h-3.5" aria-hidden />
+                            <span>{copiedRetentionPhone === item.customerPhone ? "کپی شد" : "کپی"}</span>
                           </button>
                         </div>
                       </div>
@@ -1500,57 +1616,93 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
           (!salon.extensions.portfolio ? (
             <LockedExtensionCard extensionKey="portfolio" />
           ) : (
-            <div className="space-y-5">
-              <form
-                onSubmit={addPortfolioItem}
-                className="bg-surface rounded-2xl p-5 border border-line space-y-3"
-              >
-                <h3 className="text-sm font-bold text-ink">افزودن نمونه کار جدید</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    required
-                    placeholder="عنوان نمونه کار"
-                    value={prtTitle}
-                    onChange={(e) => setPrtTitle(e.target.value)}
-                    className="px-3 py-2.5 rounded-xl border border-line text-xs"
-                  />
-                  <input
-                    type="text"
-                    placeholder="دسته‌بندی (ناخن، مو...)"
-                    value={prtCat}
-                    onChange={(e) => setPrtCat(e.target.value)}
-                    className="px-3 py-2.5 rounded-xl border border-line text-xs"
-                  />
-                  {prtImg ? (
-                    <img
-                      src={prtImg}
-                      alt="پیش‌نمایش عکس انتخاب‌شده"
-                      className="h-11 w-11 rounded-xl object-cover border border-line"
-                    />
-                  ) : (
-                    <span className="px-3 py-2.5 rounded-xl border border-dashed border-line text-xs text-faint">
-                      عکس را از دکمه‌ی پایین انتخاب کنید
-                    </span>
-                  )}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-muted">
+                  {toPersianDigits(portfolio.length)} نمونه‌کار در صفحه‌ی رزرو
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPrtTitle("");
+                    setPrtImg("");
+                    setPrtBlob(null);
+                    setShowPrtForm(true);
+                  }}
+                  className="h-10 px-4 rounded-lg bg-brand-fill text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" aria-hidden />
+                  نمونه‌کار جدید
+                </button>
+              </div>
+
+              {portfolio.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted flex flex-col items-center gap-3">
+                  <Icon3D name="framed-picture" size={48} />
+                  هنوز نمونه‌کاری نگذاشته‌اید. عکس کارهای خوبتان مشتری‌های تازه را جذب می‌کند.
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePortfolioFile}
-                    className="text-xs text-muted file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blush file:text-ink-2 file:font-semibold cursor-pointer"
-                  />
-                  <button
-                    type="submit"
-                    style={{ backgroundColor: accent }}
-                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>ثبت در گالری</span>
+              )}
+
+              <Sheet
+                open={showPrtForm}
+                onClose={() => setShowPrtForm(false)}
+                title="نمونه‌کار جدید"
+                subtitle="عکس و عنوان کار؛ در صفحه‌ی رزرو مشتری نمایش داده می‌شود"
+                footer={
+                  <button type="submit" form="prt-form" disabled={busyAction} className="w-full h-11 rounded-xl bg-brand-fill text-white text-sm font-bold cursor-pointer disabled:opacity-60">
+                    ثبت در گالری
                   </button>
-                </div>
-              </form>
+                }
+              >
+                <form id="prt-form" onSubmit={addPortfolioItem} className="space-y-4">
+                  <label className="block cursor-pointer">
+                    <span className="sr-only">انتخاب عکس</span>
+                    <input type="file" accept="image/*" onChange={handlePortfolioFile} className="sr-only" />
+                    {prtImg ? (
+                      <span className="block relative rounded-2xl overflow-hidden border border-line aspect-[4/3] bg-mist">
+                        <img src={prtImg} alt="پیش‌نمایش عکس انتخاب‌شده" className="w-full h-full object-cover" />
+                        <span className="absolute bottom-2 left-2 px-3 py-1.5 rounded-lg bg-surface/90 text-xs font-bold text-ink-2">تغییر عکس</span>
+                      </span>
+                    ) : (
+                      <span className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line aspect-[4/3] bg-mist/60 text-sm text-muted hover:border-brand transition">
+                        <Icon3D name="camera" size={44} />
+                        <span className="font-bold text-ink-2">انتخاب عکس از گوشی یا کامپیوتر</span>
+                        <span className="text-xs">عکس خودکار کوچک و سبک می‌شود</span>
+                      </span>
+                    )}
+                  </label>
+                  <div>
+                    <label htmlFor="prt-title" className="block text-xs font-bold text-muted mb-1.5">عنوان *</label>
+                    <input
+                      id="prt-title"
+                      type="text"
+                      required
+                      placeholder="مثلاً: فرنچ مینیمال"
+                      value={prtTitle}
+                      onChange={(e) => setPrtTitle(e.target.value)}
+                      className="w-full h-11 px-3 rounded-lg border border-line text-sm bg-surface focus:outline-none focus:border-brand"
+                    />
+                  </div>
+                  <fieldset>
+                    <legend className="block text-xs font-bold text-muted mb-1.5">دسته‌بندی</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {Array.from(new Set(["ناخن", "مو", "پوست", "ابرو و مژه", "آرایش", ...services.map((s) => s.category)])).map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          aria-pressed={prtCat === c}
+                          onClick={() => setPrtCat(c)}
+                          className={`h-9 px-3.5 rounded-full text-xs font-bold border cursor-pointer transition ${
+                            prtCat === c ? "bg-ink text-canvas border-ink" : "bg-surface border-line text-ink-2 hover:bg-mist"
+                          }`}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </form>
+              </Sheet>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {portfolio.map((item) => (
@@ -1576,7 +1728,7 @@ export function SalonNotebookAdmin({ slug, isDemo = false, backend: backendProp,
                         onClick={() =>
                           setPendingDelete({ type: "portfolio", id: item.id, label: item.title })
                         }
-                        className="p-1.5 text-faint hover:text-rose-600 cursor-pointer"
+                        className="w-9 h-9 rounded-lg flex items-center justify-center text-faint hover:text-rose-600 hover:bg-mist cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

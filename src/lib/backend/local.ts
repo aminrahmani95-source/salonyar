@@ -6,10 +6,11 @@
  */
 import { jalaliMonthKey } from "@/lib/jalali";
 import { calculateOrderPriceUsd } from "../extensions";
-import { isValidIranPhone, normalizeIranPhone, toEnglishDigits } from "../format";
+import { isValidIranPhone, normalizeIranPhone, toEnglishDigits, toPersianDigits } from "../format";
 import {
   getEligibleStaffForService,
   getMonthlyBookingCount,
+  intervalsOverlap,
   isStaffAvailableForSlot,
   timeToMinutes,
 } from "../scheduling";
@@ -449,6 +450,23 @@ export class LocalBackend implements Backend {
     this.requireManage(db, salonId);
     const apt = db.appointments.find((a) => a.id === appointmentId && a.salonId === salonId);
     if (!apt) fail("نوبت یافت نشد.");
+    if (apt.status === "cancelled" && status !== "cancelled") {
+      const start = timeToMinutes(apt.time);
+      const clash = db.appointments.some(
+        (x) =>
+          x.id !== apt.id &&
+          x.status !== "cancelled" &&
+          x.staffId === apt.staffId &&
+          x.date === apt.date &&
+          intervalsOverlap(start, apt.durationMinutes, timeToMinutes(x.time), x.durationMinutes)
+      );
+      if (clash) fail("این ساعت در این فاصله به نوبت دیگری داده شده؛ نوبت لغوشده را نمی‌شود برگرداند.");
+      const salon = db.salons.find((s) => s.id === salonId);
+      const max = salon?.quota.maxMonthlyBookings ?? 0;
+      if (max > 0 && getMonthlyBookingCount(salonId, db.appointments.filter((x) => x.id !== apt.id), jalaliMonthKey(apt.date)) >= max) {
+        fail(`سقف نوبت ماهانه این سالن (${toPersianDigits(max)} نوبت) پر است؛ نوبت لغوشده را نمی‌شود برگرداند.`);
+      }
+    }
     apt.status = status;
     this.save(db, "appointments");
   }

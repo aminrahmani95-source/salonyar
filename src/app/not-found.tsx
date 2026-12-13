@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BASE_PATH } from "@/lib/backend/config";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 /**
  * GitHub Pages shows this page for any address that is not a real file.
@@ -29,12 +30,13 @@ export default function NotFound() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+    <main className="min-h-dvh flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+      <Icon3D name="magnifying-glass-tilted-left" size={64} />
       <h1 className="text-xl font-bold text-ink">صفحه پیدا نشد</h1>
       <p className="text-sm text-muted">آدرس واردشده درست نیست یا این صفحه دیگر وجود ندارد.</p>
       <Link href="/" className="px-5 py-3 rounded-2xl bg-brand-fill text-white text-sm font-bold">
         رفتن به صفحه اصلی
       </Link>
-    </div>
+    </main>
   );
 }

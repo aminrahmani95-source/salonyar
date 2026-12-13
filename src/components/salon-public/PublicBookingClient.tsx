@@ -400,7 +400,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                 </span>
               )}
               {salon.phone && (
-                <a href={`tel:${salon.phone}`} className="flex items-center gap-1.5 hover:text-ink transition">
+                <a href={`tel:${salon.phone}`} className="flex items-center gap-1.5 py-1.5 hover:text-ink transition">
                   <Icon3D name="telephone-receiver" size={18} />
                   <span dir="ltr">{salon.phone}</span>
                 </a>
@@ -410,7 +410,7 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
                   href={`https://instagram.com/${salon.instagram}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 hover:text-ink transition"
+                  className="flex items-center gap-1.5 py-1.5 hover:text-ink transition"
                 >
                   <Icon3D name="camera" size={18} />
                   <span dir="ltr">{salon.instagram}</span>
@@ -447,7 +447,8 @@ export function PublicBookingClient({ slug, backend: backendProp }: PublicBookin
         {mode === "book" && !confirmed && step === 1 && salon.extensions.portfolio && portfolio.length > 0 && (
           <section className="space-y-2.5" aria-label="نمونه‌کارهای سالن">
             <h2 className="text-sm font-bold text-ink">نمونه‌کارها</h2>
-            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable strip must be reachable by keyboard */}
+            <div tabIndex={0} className="flex gap-3 overflow-x-auto no-scrollbar pb-1 rounded-xl focus-visible:outline-2 focus-visible:outline-brand">
               {portfolio.map((item) => (
                 <div
                   key={item.id}

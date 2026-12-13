@@ -59,10 +59,10 @@ describe("offline queue", () => {
 
 describe("schema banner and links", () => {
   it("lists the SQL files still to run", () => {
-    expect(pendingMigrations(null)).toHaveLength(7);
-    expect(pendingMigrations(5).map((m) => m.file)).toEqual(["006_password_digits.sql", "007_jalali_month_quota.sql"]);
-    expect(pendingMigrations(6).map((m) => m.file)).toEqual(["007_jalali_month_quota.sql"]);
-    expect(pendingMigrations(7)).toHaveLength(0);
+    expect(pendingMigrations(null)).toHaveLength(8);
+    expect(pendingMigrations(5).map((m) => m.file)).toEqual(["006_password_digits.sql", "007_jalali_month_quota.sql", "008_restore_guard.sql"]);
+    expect(pendingMigrations(7).map((m) => m.file)).toEqual(["008_restore_guard.sql"]);
+    expect(pendingMigrations(8)).toHaveLength(0);
   });
 
   it("reads the salon from the link", () => {

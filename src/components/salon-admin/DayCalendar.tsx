@@ -53,7 +53,7 @@ export function WeekStrip({
   const [jy, jm] = isoToJalali(date);
 
   return (
-    <div className="space-y-3 lg:max-w-xl">
+    <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="text-sm font-bold text-ink">{toPersianDigits(jalaliMonthTitle(jy, jm))}</div>
         <div className="flex items-center gap-1">
@@ -61,7 +61,7 @@ export function WeekStrip({
             <button
               type="button"
               onClick={() => onChange(todayIso)}
-              className="h-8 px-3 rounded-lg border border-line text-xs font-bold text-ink-2 hover:bg-mist cursor-pointer"
+              className="h-9 px-3.5 rounded-lg border border-line text-xs font-bold text-ink-2 hover:bg-mist cursor-pointer"
             >
               امروز
             </button>
@@ -70,7 +70,7 @@ export function WeekStrip({
             type="button"
             aria-label="هفته‌ی قبل"
             onClick={() => onChange(addDays(date, -7))}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -78,7 +78,7 @@ export function WeekStrip({
             type="button"
             aria-label="هفته‌ی بعد"
             onClick={() => onChange(addDays(date, 7))}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-mist cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>

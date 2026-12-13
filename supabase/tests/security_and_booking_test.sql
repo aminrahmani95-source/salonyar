@@ -208,7 +208,7 @@ select pg_temp.expect_error($$select * from public.client_error_reports$$, 'perm
 reset role;
 select pg_temp.as_user((select super_id from t_ids));
 select pg_temp.check((select count(*) from public.client_error_reports) = 1, 'super admin reads error reports');
-select pg_temp.check(public.salonyar_schema_version() = 7, 'schema version 7');
+select pg_temp.check(public.salonyar_schema_version() = 8, 'schema version 8');
 -- حذف سالن، حساب مدیرش را هم پاک می‌کند
 select public.admin_delete_salon((select salon_b from t_ids));
 reset role;
@@ -225,5 +225,21 @@ select pg_temp.check(public.jalali_month_start('2025-03-21') = '2025-03-21', 'ja
 select pg_temp.check(public.jalali_month_start('2025-03-20') = '2025-02-19', 'jalali: esfand 1403');
 select pg_temp.check(public.jalali_month_start(date '2025-02-19' + 31) = '2025-03-21', 'jalali: leap esfand has 30 days');
 select pg_temp.check(public.jalali_month_start(date '2026-02-20' + 31) = '2026-03-21', 'jalali: normal esfand has 29 days');
+
+-- ۱۰) برگرداندن نوبت لغوشده (مایگریشن ۸)
+reset role;
+update public.salons set quota = jsonb_set(quota, '{maxMonthlyBookings}', '0') where id = (select salon_a from t_ids);
+create temp table t_restore as select id, salon_id, staff_id, appt_date, appt_time, duration_minutes
+  from public.appointments where salon_id = (select salon_a from t_ids) and status <> 'cancelled' and staff_id is not null limit 1;
+update public.appointments set status = 'cancelled' where id = (select id from t_restore);
+insert into public.appointments (salon_id, tracking_code, customer_name, customer_phone, staff_id, appt_date, appt_time, duration_minutes, status)
+  select salon_id, 'X-RESTORE', 'جایگزین', '09120000001', staff_id, appt_date, appt_time, duration_minutes, 'confirmed' from t_restore;
+select pg_temp.expect_error($$update public.appointments set status = 'confirmed' where id = (select id from t_restore)$$, 'نمی‌شود برگرداند');
+delete from public.appointments where tracking_code = 'X-RESTORE';
+update public.appointments set status = 'confirmed' where id = (select id from t_restore);
+select pg_temp.check((select status from public.appointments where id = (select id from t_restore)) = 'confirmed', 'cancelled appointment restored when slot is free');
+update public.salons set quota = jsonb_set(quota, '{maxMonthlyBookings}', '1') where id = (select salon_a from t_ids);
+update public.appointments set status = 'cancelled' where id = (select id from t_restore);
+select pg_temp.expect_error($$update public.appointments set status = 'confirmed' where id = (select id from t_restore)$$, 'سقف نوبت ماهانه');
 
 \echo ALL TESTS PASSED

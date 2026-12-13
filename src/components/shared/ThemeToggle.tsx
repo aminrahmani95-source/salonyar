@@ -8,7 +8,7 @@ import { applyTheme, chooseTheme, currentTheme, readStoredTheme, type ThemeChoic
  * دکمه‌ی کوچک تغییر تم (روشن ⇄ تیره).
  * tone="onDark" برای سربرگ‌های تیره (مثل کنسول مدیر کل).
  */
-export function ThemeToggle({ tone = "plain" }: { tone?: "plain" | "onDark" }) {
+export function ThemeToggle({ tone = "plain" }: { tone?: "plain" | "onDark" | "bare" }) {
   const [theme, setTheme] = useState<ThemeChoice | null>(null);
 
   useEffect(() => {
@@ -40,7 +40,9 @@ export function ThemeToggle({ tone = "plain" }: { tone?: "plain" | "onDark" }) {
   const cls =
     tone === "onDark"
       ? "bg-white/10 hover:bg-white/20 border border-white/15 text-white"
-      : "border border-line bg-surface hover:bg-mist text-ink-2";
+      : tone === "bare"
+        ? "rounded-lg hover:bg-mist text-ink-2"
+        : "border border-line bg-surface hover:bg-mist text-ink-2";
 
   return (
     <button

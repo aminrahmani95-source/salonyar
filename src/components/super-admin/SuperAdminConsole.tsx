@@ -19,6 +19,7 @@ import {
   Settings,
   Trash2,
   XCircle,
+  ChevronDown,
 } from "lucide-react";
 import {
   BRAND_ACCENTS,
@@ -62,6 +63,8 @@ export function SuperAdminConsole() {
   const [showCreate, setShowCreate] = useState(false);
   const [salonSearch, setSalonSearch] = useState("");
   const [planFilter, setPlanFilter] = useState<"all" | PlanId>("all");
+  // کارت هر سالن خلاصه است؛ تنظیمات پلن و اکستنشن‌ها با یک دکمه باز می‌شود
+  const [openSalonId, setOpenSalonId] = useState<string | null>(null);
   const [confirmDeleteSalon, setConfirmDeleteSalon] = useState<SalonWithStats | null>(null);
   const [approvingOrder, setApprovingOrder] = useState<PurchaseOrder | null>(null);
   const [resettingOwner, setResettingOwner] = useState<SalonWithStats | null>(null);
@@ -362,7 +365,7 @@ export function SuperAdminConsole() {
       }}
       headerActions={
         <>
-          <ThemeToggle />
+          <ThemeToggle tone="bare" />
           <Link href="/" className={iconBtn} title="صفحه‌ی اصلی" aria-label="صفحه‌ی اصلی">
             <Home className="w-[18px] h-[18px]" />
           </Link>
@@ -825,7 +828,7 @@ export function SuperAdminConsole() {
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-base text-ink">{salon.name}</h3>
+                          <h2 className="font-bold text-base text-ink">{salon.name}</h2>
                           <span
                             dir="ltr"
                             className="text-[11px] font-mono bg-blush text-muted px-2 py-0.5 rounded-md"
@@ -916,6 +919,23 @@ export function SuperAdminConsole() {
                     </button>
                   </div>
 
+                  <button
+                    type="button"
+                    onClick={() => setOpenSalonId(openSalonId === salon.id ? null : salon.id)}
+                    aria-expanded={openSalonId === salon.id}
+                    className="w-full h-11 px-4 rounded-xl bg-mist hover:bg-blush/60 flex items-center justify-between gap-3 text-sm font-bold text-ink-2 cursor-pointer transition"
+                  >
+                    <span>
+                      پلن، سهمیه و اکستنشن‌ها
+                      <span className="font-normal text-muted">
+                        {" "}· {toPersianDigits(EXTENSION_CATALOG.filter((x) => salon.extensions[x.key]).length)} اکستنشن فعال
+                      </span>
+                    </span>
+                    <ChevronDown className={`w-4 h-4 transition ${openSalonId === salon.id ? "rotate-180" : ""}`} aria-hidden />
+                  </button>
+
+                  {openSalonId === salon.id && (
+                  <>
                   {/* Plan Presets & Server Quotas */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-mist rounded-2xl p-4 border border-line">
                     {/* Plan Quick Switch */}
@@ -951,6 +971,7 @@ export function SuperAdminConsole() {
                         </span>
                       </div>
                       <select
+                        aria-label={`سهمیه نوبت ماهانه سرور — ${salon.name}`}
                         value={salon.quota.maxMonthlyBookings}
                         onChange={(e) =>
                           updateQuota(salon, "maxMonthlyBookings", Number(e.target.value))
@@ -984,6 +1005,7 @@ export function SuperAdminConsole() {
                         </span>
                       </div>
                       <select
+                        aria-label={`سقف تعداد متخصصین — ${salon.name}`}
                         value={salon.quota.maxStaff}
                         onChange={(e) => updateQuota(salon, "maxStaff", Number(e.target.value))}
                         className="w-full px-3 py-1.5 rounded-lg border border-line bg-surface text-xs font-semibold"
@@ -1006,6 +1028,7 @@ export function SuperAdminConsole() {
                         </span>
                       </div>
                       <select
+                        aria-label={`بسته پیامک ماهانه — ${salon.name}`}
                         value={salon.quota.maxMonthlySms ?? 0}
                         onChange={(e) => updateQuota(salon, "maxMonthlySms", Number(e.target.value))}
                         className="w-full px-3 py-1.5 rounded-lg border border-line bg-surface text-xs font-semibold"
@@ -1061,6 +1084,8 @@ export function SuperAdminConsole() {
                       })}
                     </div>
                   </div>
+                  </>
+                  )}
                 </div>
               );
             })}

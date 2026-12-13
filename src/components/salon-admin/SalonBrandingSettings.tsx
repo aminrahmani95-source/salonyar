@@ -91,7 +91,7 @@ export function SalonBrandingSettings({ salon, backend, canChangePassword, onUpd
       className="bg-surface rounded-xl p-5 border border-line space-y-6"
     >
       <div>
-        <h3 className="text-base font-bold text-ink">برندینگ، لوگو و تنظیمات سالن</h3>
+        <h2 className="text-base font-bold text-ink">برندینگ، لوگو و تنظیمات سالن</h2>
         <p className="text-xs text-muted mt-0.5">
           لوگو و رنگ اختصاصی سالن روی پنل مدیریت، صفحه رزرو و پوستر QR اعمال می‌شود.
         </p>
